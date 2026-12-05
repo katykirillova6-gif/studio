@@ -10,6 +10,7 @@
   ORGANIZER_URL   ссылка на личный Telegram организатора для связи
 """
 import asyncio
+import json
 import logging
 import os
 import re
@@ -215,6 +216,7 @@ async def del_no(cb: CallbackQuery, state: FSMContext):
 async def del_yes(cb: CallbackQuery, state: FSMContext, bot: Bot):
     uid = cb.from_user.id
     REQUESTED_GIFT.pop(uid, None)
+    outbox_purge_user(uid)
     for key in [k for k in SUBMITTED if k[0] == uid]:
         SUBMITTED.discard(key)
     await state.clear()
@@ -379,15 +381,11 @@ async def finish(message: Message, state: FSMContext, bot: Bot, user):
     ]
     lines += [f"  {k}: {v}" for k, v in data["answers"]]
     lines += [f"Связь: {data['contact']}", f"Согласие: {CONSENT_AT.get(user.id, '-')}", f"Время: {now_str()}"]
-    ok = await notify_admin(bot, "\n".join(lines))
-    if not ok:
-        await message.answer(
-            "Не получилось передать заявку. Нажмите /start и попробуйте ещё раз чуть позже "
-            "или напишите мне напрямую."
-        )
-        await state.clear()
-        return
+    text = "\n".join(lines)
     uid = user.id
+    outbox_add(uid, text)
+    if await notify_admin(bot, text):
+        outbox_remove(uid, text)
     SUBMITTED.add((uid, gift))
     if gift != "site":
         REQUESTED_GIFT[uid] = gift
@@ -442,6 +440,58 @@ def display_name(user) -> str:
     return f"{name} · @{user.username}" if user.username else name
 
 
+# ---------- Очередь недоставленных заявок ----------
+# Заявка сначала записывается в файл и удаляется оттуда только после того, как
+# сообщение ушло администратору. Так заявка не теряется при сетевом таймауте.
+OUTBOX_PATH = os.path.join(os.getenv("DATA_DIR", os.path.dirname(os.path.abspath(__file__))), "outbox.json")
+
+
+def outbox_load() -> list[dict]:
+    try:
+        with open(OUTBOX_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+    except Exception:
+        logging.exception("Не удалось прочитать очередь заявок")
+        return []
+
+
+def outbox_save(items: list[dict]) -> None:
+    try:
+        tmp = OUTBOX_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(items, f, ensure_ascii=False)
+        os.replace(tmp, OUTBOX_PATH)
+    except Exception:
+        logging.exception("Не удалось записать очередь заявок")
+
+
+def outbox_add(uid: int, text: str) -> None:
+    items = outbox_load()
+    items.append({"uid": uid, "text": text, "at": now_str()})
+    outbox_save(items)
+
+
+def outbox_remove(uid: int, text: str) -> None:
+    outbox_save([i for i in outbox_load() if not (i["uid"] == uid and i["text"] == text)])
+
+
+def outbox_purge_user(uid: int) -> None:
+    outbox_save([i for i in outbox_load() if i["uid"] != uid])
+
+
+async def outbox_worker(bot: Bot):
+    """Раз в 30 секунд пытается доставить заявки, которые не ушли сразу."""
+    while True:
+        await asyncio.sleep(30)
+        for item in outbox_load():
+            text = item["text"] + f"\n(Доставлено с задержкой, заявка принята {item['at']})"
+            if await notify_admin(bot, text):
+                outbox_remove(item["uid"], item["text"])
+                logging.info("Отложенная заявка доставлена")
+
+
 async def notify_admin(bot: Bot, text: str) -> bool:
     if not ADMIN_CHAT_ID:
         logging.error("ADMIN_CHAT_ID не задан")
@@ -472,7 +522,11 @@ async def main():
             logging.info("Попытка подключения к Telegram № %s (прокси: %s)", attempt, "да" if proxy else "нет")
             me = await bot.get_me()
             logging.info("Telegram отвечает. Бот @%s", me.username)
-            await dp.start_polling(bot, polling_timeout=20)
+            worker = asyncio.create_task(outbox_worker(bot))
+            try:
+                await dp.start_polling(bot, polling_timeout=20)
+            finally:
+                worker.cancel()
         except Exception:
             logging.exception("Сбой связи с Telegram, повторю через 10 секунд")
         finally:
