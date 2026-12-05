@@ -11,9 +11,11 @@ import asyncio
 import logging
 import os
 import re
+import socket
 from datetime import datetime, timedelta, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandObject
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -441,11 +443,27 @@ async def notify_admin(bot: Bot, text: str) -> bool:
 async def main():
     if not BOT_TOKEN:
         raise SystemExit("Не задана переменная окружения BOT_TOKEN")
-    logging.basicConfig(level=logging.INFO)
-    bot = Bot(BOT_TOKEN)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    proxy = os.getenv("TELEGRAM_PROXY", "").strip() or None  # например socks5://host:port или http://host:port
     dp = Dispatcher()
     dp.include_router(router)
-    await dp.start_polling(bot)
+    attempt = 0
+    while True:
+        attempt += 1
+        session = AiohttpSession(proxy=proxy, timeout=30)
+        # только IPv4: на части серверов IPv6-маршрут до Telegram не работает и запросы зависают
+        session._connector_init["family"] = socket.AF_INET
+        bot = Bot(BOT_TOKEN, session=session)
+        try:
+            logging.info("Попытка подключения к Telegram № %s (прокси: %s)", attempt, "да" if proxy else "нет")
+            me = await bot.get_me()
+            logging.info("Telegram отвечает. Бот @%s", me.username)
+            await dp.start_polling(bot, polling_timeout=20)
+        except Exception:
+            logging.exception("Сбой связи с Telegram, повторю через 10 секунд")
+        finally:
+            await bot.session.close()
+        await asyncio.sleep(10)
 
 
 if __name__ == "__main__":
