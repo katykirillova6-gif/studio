@@ -79,7 +79,7 @@ FLOWS = {
 }
 INTRO = {"gift2": "Скидка действует при заказе нового сайта. Доработки и корректировки старых сайтов в неё не входят."}
 
-CONTACT_OPTIONS = {"tg": "В Telegram", "phone": "По телефону", "mail": "По почте"}
+CONTACT_OPTIONS = {"tg": "В Telegram", "max": "В MAX", "phone": "По телефону"}
 
 # Кто уже получил подарок (1-4). Хранится в памяти: после перезапуска бота сбрасывается.
 REQUESTED_GIFT: dict[int, str] = {}
@@ -316,12 +316,12 @@ async def pick_contact(cb: CallbackQuery, state: FSMContext, bot: Bot):
     if kind == "tg":
         await state.update_data(contact="В Telegram")
         await finish(cb.message, state, bot, cb.from_user)
-    elif kind in ("phone", "mail"):
+    elif kind in ("phone", "max"):
         await state.update_data(contact_kind=kind)
         await state.set_state(Form.contact_value)
         await cb.message.answer(
             "Напишите номер телефона одним сообщением." if kind == "phone"
-            else "Напишите адрес почты одним сообщением."
+            else "Напишите номер телефона, на который зарегистрирован MAX, одним сообщением."
         )
 
 
@@ -329,17 +329,12 @@ async def pick_contact(cb: CallbackQuery, state: FSMContext, bot: Bot):
 async def contact_value(message: Message, state: FSMContext, bot: Bot):
     data = await state.get_data()
     text = clean(message.text)
-    if data["contact_kind"] == "phone":
-        digits = re.sub(r"\D", "", text)
-        if not 10 <= len(digits) <= 15:
-            await message.answer("Не похоже на номер телефона. Напишите его ещё раз, например +7 900 000-00-00.")
-            return
-        await state.update_data(contact=f"По телефону: {text}")
-    else:
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", text):
-            await message.answer("Не похоже на адрес почты. Напишите его ещё раз.")
-            return
-        await state.update_data(contact=f"По почте: {text}")
+    digits = re.sub(r"\D", "", text)
+    if not 10 <= len(digits) <= 15:
+        await message.answer("Не похоже на номер телефона. Напишите его ещё раз, например +7 900 000-00-00.")
+        return
+    label = "В MAX, номер" if data["contact_kind"] == "max" else "По телефону"
+    await state.update_data(contact=f"{label}: {text}")
     await finish(message, state, bot, message.from_user)
 
 
