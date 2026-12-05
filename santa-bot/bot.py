@@ -1,0 +1,452 @@
+"""Телеграм-бот «Тайный Санта»: принимает заявки на подарки и присылает их администратору.
+
+Настройки берутся из переменных окружения (в коде секретов нет):
+  BOT_TOKEN       токен из BotFather (обязательно)
+  ADMIN_CHAT_ID   числовой id чата, куда приходят заявки (узнать: команда /myid)
+  POLICY_URL      ссылка на политику конфиденциальности
+  TERMS_URL       ссылка на условия акции
+  MAX_URL         ссылка на мессенджер MAX для тех, кто отказался от согласия
+"""
+import asyncio
+import logging
+import os
+import re
+from datetime import datetime, timedelta, timezone
+
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.filters import Command, CommandObject
+from aiogram.fsm.context import FSMContext
+from aiogram.fsm.state import State, StatesGroup
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+)
+
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "").strip()
+POLICY_URL = os.getenv("POLICY_URL", "").strip()
+TERMS_URL = os.getenv("TERMS_URL", "").strip()
+MAX_URL = os.getenv("MAX_URL", "").strip()
+TZ = timezone(timedelta(hours=int(os.getenv("TZ_OFFSET_HOURS", "4"))))  # Самара
+
+MAX_ANSWER_LEN = 500
+
+# ---------- Сценарии ----------
+GIFT_NAMES = {
+    "gift1": "№ 1, видеоразбор сайта",
+    "gift2": "№ 2, скидка 10%",
+    "gift3": "№ 3, первый экран",
+    "gift4": "№ 4, структура сайта",
+    "site": "Хочу такой же сайт",
+}
+
+# шаг: (ключ, вопрос, варианты кнопок или None для свободного текста)
+FLOWS = {
+    "gift1": [
+        ("Сайт", "Пришлите ссылку на ваш сайт.", None),
+        ("Главное действие",
+         "Какое главное действие вы хотите, чтобы совершал посетитель на вашем сайте? "
+         "Например, оставил заявку, позвонил или связался с вами. Можно написать другое.", None),
+    ],
+    "gift2": [
+        ("Чем занимается", "Напишите в двух словах, чем вы занимаетесь.", None),
+        ("Тип сайта", "Какой сайт хотите сделать?",
+         ["Сайт-визитка", "Лендинг", "Многостраничный сайт", "Интернет-магазин"]),
+        ("Когда начать",
+         "Скидка действует при оплате проекта до 15 января включительно. Когда хотите начать?",
+         ["В декабре", "В январе", "Пока не знаю"]),
+    ],
+    "gift3": [
+        ("Чем занимается", "Кратко опишите вашу деятельность.", None),
+        ("Первый экран и цель сайта",
+         "Что вы хотели бы показать на первом экране сайта: какую услугу или продукт? "
+         "И какая главная цель у будущего сайта?", None),
+    ],
+    "gift4": [
+        ("Чем занимается",
+         "Кратко опишите вашу деятельность: чем занимаетесь, что продаёте или какие услуги оказываете "
+         "и кто к вам обращается.", None),
+        ("Для чего сайт", "Для чего вам нужен сайт и какие у него цели?", None),
+    ],
+    "site": [
+        ("Бизнес и подарки", "Какой у вас бизнес и какие подарки вы хотите приготовить своим клиентам?", None),
+        ("Задумка", "Есть своя задумка или хотите, чтобы я что-то предложила?", ["Есть задумка", "Нужны идеи"]),
+    ],
+}
+INTRO = {"gift2": "Скидка действует при заказе нового сайта. Доработки и корректировки старых сайтов в неё не входят."}
+
+CONTACT_OPTIONS = {"tg": "В Telegram", "phone": "По телефону", "mail": "По почте"}
+
+# Кто уже получил подарок (1-4). Хранится в памяти: после перезапуска бота сбрасывается.
+REQUESTED_GIFT: dict[int, str] = {}
+SUBMITTED: set[tuple[int, str]] = set()
+CONSENT_AT: dict[int, str] = {}
+
+
+class Form(StatesGroup):
+    consent = State()
+    menu = State()
+    answering = State()
+    contact = State()
+    contact_value = State()
+    confirm_delete = State()
+
+
+router = Router()
+
+
+def kb(rows):
+    return InlineKeyboardMarkup(
+        inline_keyboard=[[InlineKeyboardButton(text=t, callback_data=d) for t, d in row] for row in rows]
+    )
+
+
+def links_line() -> str:
+    parts = []
+    if POLICY_URL:
+        parts.append(f"Политика: {POLICY_URL}")
+    if TERMS_URL:
+        parts.append(f"Условия акции: {TERMS_URL}")
+    return "\n" + "\n".join(parts) if parts else ""
+
+
+CONSENT_TEXT = (
+    "Привет! Это секретная комната Санты.\n"
+    "Чтобы принять заявку, мне нужно ваше согласие на обработку данных. "
+    "Я сохраню только то, что вы напишете здесь, и использую это, чтобы подготовить подарок и связаться с вами."
+)
+
+
+async def ask_consent(message: Message, state: FSMContext, gift: str | None):
+    await state.clear()
+    await state.update_data(gift=gift)
+    await state.set_state(Form.consent)
+    await message.answer(
+        CONSENT_TEXT + links_line(),
+        reply_markup=kb([[("Согласен(на)", "consent:yes"), ("Не согласен(на)", "consent:no")]]),
+        disable_web_page_preview=True,
+    )
+
+
+def menu_kb():
+    return kb([
+        [("Видеоразбор сайта", "gift:gift1")],
+        [("Скидка 10%", "gift:gift2")],
+        [("Первый экран", "gift:gift3")],
+        [("Структура сайта", "gift:gift4")],
+        [("Хочу такой же сайт", "gift:site")],
+    ])
+
+
+# ---------- Команды ----------
+@router.message(Command("start"))
+async def cmd_start(message: Message, command: CommandObject, state: FSMContext):
+    gift = (command.args or "").strip()
+    await ask_consent(message, state, gift if gift in GIFT_NAMES else None)
+
+
+@router.message(Command("help"))
+async def cmd_help(message: Message):
+    text = (
+        "Здесь можно оставить заявку на подарок от Санты. Один человек получает один подарок.\n"
+        "Команды: /start — меню подарков, /delete — удалить мои данные."
+    ) + links_line()
+    await message.answer(text, disable_web_page_preview=True)
+
+
+@router.message(Command("myid"))
+async def cmd_myid(message: Message):
+    await message.answer(f"id этого чата: {message.chat.id}")
+
+
+@router.message(Command("delete"))
+async def cmd_delete(message: Message, state: FSMContext):
+    await state.set_state(Form.confirm_delete)
+    await message.answer(
+        "Точно удалить ваши данные?",
+        reply_markup=kb([[("Да, удалить", "del:yes"), ("Нет", "del:no")]]),
+    )
+
+
+@router.callback_query(F.data == "del:no")
+async def del_no(cb: CallbackQuery, state: FSMContext):
+    await state.clear()
+    await cb.message.answer("Хорошо, ничего не удаляю. Чтобы вернуться к подаркам, нажмите /start.")
+    await cb.answer()
+
+
+@router.callback_query(F.data == "del:yes")
+async def del_yes(cb: CallbackQuery, state: FSMContext, bot: Bot):
+    uid = cb.from_user.id
+    REQUESTED_GIFT.pop(uid, None)
+    for key in [k for k in SUBMITTED if k[0] == uid]:
+        SUBMITTED.discard(key)
+    await state.clear()
+    await notify_admin(
+        bot,
+        f"Запрос на удаление данных от {display_name(cb.from_user)}. "
+        "Удалите его заявки из своей переписки и записей.",
+    )
+    await cb.message.answer("Данные удалены.")
+    await cb.answer()
+
+
+# ---------- Согласие ----------
+@router.callback_query(Form.consent, F.data == "consent:no")
+async def consent_no(cb: CallbackQuery, state: FSMContext):
+    await state.clear()
+    text = "Тогда я не могу принять заявку. Если передумаете, нажмите /start."
+    if MAX_URL:
+        text += f"\nИли напишите мне в MAX: {MAX_URL}"
+    await cb.message.answer(text, disable_web_page_preview=True)
+    await cb.answer()
+
+
+@router.callback_query(Form.consent, F.data == "consent:yes")
+async def consent_yes(cb: CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    CONSENT_AT[cb.from_user.id] = now_str()
+    await cb.answer()
+    if data.get("gift"):
+        await start_gift(cb.message, state, cb.from_user.id, data["gift"])
+    else:
+        await state.set_state(Form.menu)
+        await cb.message.answer("Выберите подарок:", reply_markup=menu_kb())
+
+
+@router.message(Form.consent)
+async def consent_text_reply(message: Message):
+    await message.answer(
+        "Чтобы продолжить, нажмите одну из кнопок.",
+        reply_markup=kb([[("Согласен(на)", "consent:yes"), ("Не согласен(на)", "consent:no")]]),
+    )
+
+
+# ---------- Выбор подарка ----------
+@router.callback_query(Form.menu, F.data.startswith("gift:"))
+async def pick_gift(cb: CallbackQuery, state: FSMContext):
+    await cb.answer()
+    await start_gift(cb.message, state, cb.from_user.id, cb.data.split(":", 1)[1])
+
+
+async def start_gift(message: Message, state: FSMContext, uid: int, gift: str):
+    if gift not in FLOWS:
+        await state.set_state(Form.menu)
+        await message.answer("Выберите подарок:", reply_markup=menu_kb())
+        return
+    have = REQUESTED_GIFT.get(uid)
+    if gift != "site" and have:
+        if have == gift:
+            await state.clear()
+            await message.answer("Эта заявка уже у меня. Я отвечу в течение 1 рабочего дня.")
+        else:
+            await state.clear()
+            await message.answer(
+                "В этой акции один подарок на человека, второй получить нельзя. "
+                "Но можно заказать такой же сайт для своих клиентов.",
+                reply_markup=kb([[("Хочу такой же сайт", "gift:site")]]),
+            )
+            await state.set_state(Form.menu)
+        return
+    if gift == "site" and (uid, "site") in SUBMITTED:
+        await state.clear()
+        await message.answer("Эта заявка уже у меня. Я отвечу в течение 1 рабочего дня.")
+        return
+    await state.update_data(gift=gift, step=0, answers=[])
+    await state.set_state(Form.answering)
+    if gift in INTRO:
+        await message.answer(INTRO[gift])
+    await ask_step(message, gift, 0)
+
+
+async def ask_step(message: Message, gift: str, step: int):
+    key, question, options = FLOWS[gift][step]
+    markup = None
+    if options:
+        markup = kb([[(o, f"ans:{i}")] for i, o in enumerate(options)])
+    await message.answer(question, reply_markup=markup)
+
+
+async def record_answer(message: Message, state: FSMContext, answer: str):
+    data = await state.get_data()
+    gift, step = data["gift"], data["step"]
+    answers = data["answers"] + [(FLOWS[gift][step][0], answer)]
+    step += 1
+    await state.update_data(answers=answers, step=step)
+    if step < len(FLOWS[gift]):
+        await ask_step(message, gift, step)
+    else:
+        await state.set_state(Form.contact)
+        await message.answer(
+            "Как с вами удобнее связаться?",
+            reply_markup=kb([[(v, f"contact:{k}")] for k, v in CONTACT_OPTIONS.items()]),
+        )
+
+
+@router.message(Form.answering, F.text)
+async def answer_text(message: Message, state: FSMContext):
+    data = await state.get_data()
+    options = FLOWS[data["gift"]][data["step"]][2]
+    if options:
+        await message.answer("Выберите вариант кнопкой.")
+        return
+    await record_answer(message, state, clean(message.text))
+
+
+@router.callback_query(Form.answering, F.data.startswith("ans:"))
+async def answer_button(cb: CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    options = FLOWS[data["gift"]][data["step"]][2]
+    idx = int(cb.data.split(":", 1)[1])
+    await cb.answer()
+    if not options or idx >= len(options):
+        return
+    await record_answer(cb.message, state, options[idx])
+
+
+# ---------- Контакт ----------
+@router.callback_query(Form.contact, F.data.startswith("contact:"))
+async def pick_contact(cb: CallbackQuery, state: FSMContext, bot: Bot):
+    kind = cb.data.split(":", 1)[1]
+    await cb.answer()
+    if kind == "tg":
+        await state.update_data(contact="В Telegram")
+        await finish(cb.message, state, bot, cb.from_user)
+    elif kind in ("phone", "mail"):
+        await state.update_data(contact_kind=kind)
+        await state.set_state(Form.contact_value)
+        await cb.message.answer(
+            "Напишите номер телефона одним сообщением." if kind == "phone"
+            else "Напишите адрес почты одним сообщением."
+        )
+
+
+@router.message(Form.contact_value, F.text)
+async def contact_value(message: Message, state: FSMContext, bot: Bot):
+    data = await state.get_data()
+    text = clean(message.text)
+    if data["contact_kind"] == "phone":
+        digits = re.sub(r"\D", "", text)
+        if not 10 <= len(digits) <= 15:
+            await message.answer("Не похоже на номер телефона. Напишите его ещё раз, например +7 900 000-00-00.")
+            return
+        await state.update_data(contact=f"По телефону: {text}")
+    else:
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", text):
+            await message.answer("Не похоже на адрес почты. Напишите его ещё раз.")
+            return
+        await state.update_data(contact=f"По почте: {text}")
+    await finish(message, state, bot, message.from_user)
+
+
+@router.message(Form.contact)
+async def contact_text_reply(message: Message):
+    await message.answer(
+        "Выберите способ связи кнопкой.",
+        reply_markup=kb([[(v, f"contact:{k}")] for k, v in CONTACT_OPTIONS.items()]),
+    )
+
+
+# ---------- Завершение ----------
+async def finish(message: Message, state: FSMContext, bot: Bot, user):
+    data = await state.get_data()
+    gift = data["gift"]
+    lines = [
+        f"Новая заявка. Подарок: {GIFT_NAMES[gift]}",
+        f"Имя: {display_name(user)}",
+        "Ответы:",
+    ]
+    lines += [f"  {k}: {v}" for k, v in data["answers"]]
+    lines += [f"Связь: {data['contact']}", f"Согласие: {CONSENT_AT.get(user.id, '-')}", f"Время: {now_str()}"]
+    ok = await notify_admin(bot, "\n".join(lines))
+    if not ok:
+        await message.answer(
+            "Не получилось передать заявку. Нажмите /start и попробуйте ещё раз чуть позже "
+            "или напишите мне напрямую."
+        )
+        await state.clear()
+        return
+    uid = user.id
+    SUBMITTED.add((uid, gift))
+    if gift != "site":
+        REQUESTED_GIFT[uid] = gift
+    await state.clear()
+    await message.answer(
+        "Заявка принята. Я отвечу в течение 1 рабочего дня.\n"
+        "Подарки я делаю в порядке очереди: разбор сайта и структура занимают до 3 рабочих дней, первый экран до 5.",
+        reply_markup=kb([[("Выбрать ещё подарок", "more")], [("Удалить мои данные", "del:ask")]]),
+    )
+
+
+@router.callback_query(F.data == "more")
+async def more(cb: CallbackQuery, state: FSMContext):
+    await cb.answer()
+    await state.set_state(Form.menu)
+    await cb.message.answer("Выберите подарок:", reply_markup=menu_kb())
+
+
+@router.callback_query(F.data == "del:ask")
+async def del_ask(cb: CallbackQuery, state: FSMContext):
+    await cb.answer()
+    await state.set_state(Form.confirm_delete)
+    await cb.message.answer(
+        "Точно удалить ваши данные?",
+        reply_markup=kb([[("Да, удалить", "del:yes"), ("Нет", "del:no")]]),
+    )
+
+
+@router.callback_query(Form.menu, F.data == "consent:yes")
+async def _noop(cb: CallbackQuery):
+    await cb.answer()
+
+
+@router.message(~F.text)
+async def not_text(message: Message):
+    await message.answer("Я принимаю только текст. Напишите ответ сообщением.")
+
+
+@router.message()
+async def fallback(message: Message):
+    await message.answer("Нажмите /start, чтобы выбрать подарок.")
+
+
+# ---------- Вспомогательное ----------
+def now_str() -> str:
+    return datetime.now(TZ).strftime("%d.%m.%Y, %H:%M")
+
+
+def clean(text: str) -> str:
+    return text.strip()[:MAX_ANSWER_LEN]
+
+
+def display_name(user) -> str:
+    name = " ".join(filter(None, [user.first_name, user.last_name])) or "Без имени"
+    return f"{name} · @{user.username}" if user.username else name
+
+
+async def notify_admin(bot: Bot, text: str) -> bool:
+    if not ADMIN_CHAT_ID:
+        logging.error("ADMIN_CHAT_ID не задан")
+        return False
+    try:
+        await bot.send_message(ADMIN_CHAT_ID, text)
+        return True
+    except Exception:
+        logging.exception("Не удалось отправить сообщение администратору")
+        return False
+
+
+async def main():
+    if not BOT_TOKEN:
+        raise SystemExit("Не задана переменная окружения BOT_TOKEN")
+    logging.basicConfig(level=logging.INFO)
+    bot = Bot(BOT_TOKEN)
+    dp = Dispatcher()
+    dp.include_router(router)
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
