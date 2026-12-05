@@ -18,6 +18,22 @@ from datetime import datetime, timedelta, timezone
 
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.exceptions import TelegramNetworkError
+
+
+class RetrySession(AiohttpSession):
+    """Повторяет запрос при сетевом таймауте: связь сервера с Telegram нестабильна."""
+
+    async def make_request(self, bot, method, timeout=None):
+        last = None
+        for i in range(4):
+            try:
+                return await super().make_request(bot, method, timeout=timeout)
+            except TelegramNetworkError as e:
+                last = e
+                logging.warning("Сетевой сбой при %s, попытка %s из 4", type(method).__name__, i + 1)
+                await asyncio.sleep(1 + i)
+        raise last
 from aiogram.filters import Command, CommandObject
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
@@ -448,7 +464,7 @@ async def main():
     attempt = 0
     while True:
         attempt += 1
-        session = AiohttpSession(proxy=proxy, timeout=30)
+        session = RetrySession(proxy=proxy, timeout=20)
         # только IPv4: на части серверов IPv6-маршрут до Telegram не работает и запросы зависают
         session._connector_init["family"] = socket.AF_INET
         bot = Bot(BOT_TOKEN, session=session)
