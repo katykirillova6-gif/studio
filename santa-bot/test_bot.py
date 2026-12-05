@@ -42,7 +42,7 @@ async def run():
     await msg("Я фотограф"); await cb("ans:1"); await cb("ans:1"); show("flow gift2")
     await cb("contact:phone"); await msg("abc"); await msg("+7 900 111-22-33"); show("contact")
     await msg("/start gift3"); await cb("consent:yes"); show("second gift refused")
-    await cb("gift:site"); await msg("Скидки и сертификаты"); await cb("ans:1"); await cb("contact:tg"); show("site flow")
+    await msg("/start site"); await cb("consent:yes"); await msg("Скидки и сертификаты"); await cb("ans:1"); await cb("contact:max"); await msg("+7 900 222-33-44"); show("site flow")
     await msg("/start gift2"); await cb("consent:yes"); show("duplicate gift2")
     await msg("/start gift1"); await cb("consent:no"); show("refuse consent")
     await msg("/delete"); await cb("del:yes"); show("delete")

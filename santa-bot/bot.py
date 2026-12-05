@@ -5,7 +5,9 @@
   ADMIN_CHAT_ID   числовой id чата, куда приходят заявки (узнать: команда /myid)
   POLICY_URL      ссылка на политику конфиденциальности
   TERMS_URL       ссылка на условия акции
-  MAX_URL         ссылка на мессенджер MAX для тех, кто отказался от согласия
+  MAX_URL         ссылка на мессенджер MAX (кнопка связи и для тех, кто отказался от согласия)
+  SITE_URL        адрес страницы акции (по умолчанию studio.esagensy.ru/santa)
+  ORGANIZER_URL   ссылка на личный Telegram организатора для связи
 """
 import asyncio
 import logging
@@ -31,6 +33,8 @@ ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "").strip()
 POLICY_URL = os.getenv("POLICY_URL", "").strip()
 TERMS_URL = os.getenv("TERMS_URL", "").strip()
 MAX_URL = os.getenv("MAX_URL", "").strip()
+SITE_URL = os.getenv("SITE_URL", "https://studio.esagensy.ru/santa/").strip()
+ORGANIZER_URL = os.getenv("ORGANIZER_URL", "https://t.me/Katya_Kiyatkina").strip()
 TZ = timezone(timedelta(hours=int(os.getenv("TZ_OFFSET_HOURS", "4"))))  # Самара
 
 MAX_ANSWER_LEN = 500
@@ -132,28 +136,40 @@ async def ask_consent(message: Message, state: FSMContext, gift: str | None):
     )
 
 
-def menu_kb():
-    return kb([
-        [("Видеоразбор сайта", "gift:gift1")],
-        [("Скидка 10%", "gift:gift2")],
-        [("Первый экран", "gift:gift3")],
-        [("Структура сайта", "gift:gift4")],
-        [("Хочу такой же сайт", "gift:site")],
-    ])
+def contact_kb(with_site: bool = True):
+    rows = []
+    if with_site:
+        rows.append([InlineKeyboardButton(text="Открыть страницу акции", url=SITE_URL)])
+    rows.append([InlineKeyboardButton(text="Написать организатору в Telegram", url=ORGANIZER_URL)])
+    if MAX_URL:
+        rows.append([InlineKeyboardButton(text="Написать в MAX", url=MAX_URL)])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def show_info(message: Message, state: FSMContext):
+    await state.clear()
+    await message.answer(
+        "Подарок выбирается на странице акции: откройте конверт и нажмите кнопку заявки. "
+        "Если есть вопросы, можно написать организатору напрямую.",
+        reply_markup=contact_kb(),
+    )
 
 
 # ---------- Команды ----------
 @router.message(Command("start"))
 async def cmd_start(message: Message, command: CommandObject, state: FSMContext):
     gift = (command.args or "").strip()
-    await ask_consent(message, state, gift if gift in GIFT_NAMES else None)
+    if gift not in GIFT_NAMES:
+        await show_info(message, state)
+        return
+    await ask_consent(message, state, gift)
 
 
 @router.message(Command("help"))
 async def cmd_help(message: Message):
     text = (
         "Здесь можно оставить заявку на подарок от Санты. Один человек получает один подарок.\n"
-        "Команды: /start — меню подарков, /delete — удалить мои данные."
+        "Команды: /start — связь и страница акции, /delete — удалить мои данные."
     ) + links_line()
     await message.answer(text, disable_web_page_preview=True)
 
@@ -214,8 +230,7 @@ async def consent_yes(cb: CallbackQuery, state: FSMContext):
     if data.get("gift"):
         await start_gift(cb.message, state, cb.from_user.id, data["gift"])
     else:
-        await state.set_state(Form.menu)
-        await cb.message.answer("Выберите подарок:", reply_markup=menu_kb())
+        await show_info(cb.message, state)
 
 
 @router.message(Form.consent)
@@ -226,17 +241,9 @@ async def consent_text_reply(message: Message):
     )
 
 
-# ---------- Выбор подарка ----------
-@router.callback_query(Form.menu, F.data.startswith("gift:"))
-async def pick_gift(cb: CallbackQuery, state: FSMContext):
-    await cb.answer()
-    await start_gift(cb.message, state, cb.from_user.id, cb.data.split(":", 1)[1])
-
-
 async def start_gift(message: Message, state: FSMContext, uid: int, gift: str):
     if gift not in FLOWS:
-        await state.set_state(Form.menu)
-        await message.answer("Выберите подарок:", reply_markup=menu_kb())
+        await show_info(message, state)
         return
     have = REQUESTED_GIFT.get(uid)
     if gift != "site" and have:
@@ -247,10 +254,9 @@ async def start_gift(message: Message, state: FSMContext, uid: int, gift: str):
             await state.clear()
             await message.answer(
                 "В этой акции один подарок на человека, второй получить нельзя. "
-                "Но можно заказать такой же сайт для своих клиентов.",
-                reply_markup=kb([[("Хочу такой же сайт", "gift:site")]]),
+                "По любым вопросам можно написать организатору напрямую.",
+                reply_markup=contact_kb(with_site=False),
             )
-            await state.set_state(Form.menu)
         return
     if gift == "site" and (uid, "site") in SUBMITTED:
         await state.clear()
@@ -373,15 +379,9 @@ async def finish(message: Message, state: FSMContext, bot: Bot, user):
     await message.answer(
         "Заявка принята. Я отвечу в течение 1 рабочего дня.\n"
         "Подарки я делаю в порядке очереди: разбор сайта и структура занимают до 3 рабочих дней, первый экран до 5.\n"
-        "Если захотите удалить свои данные, напишите /delete."
+        "Если захотите удалить свои данные, напишите /delete.",
+        reply_markup=contact_kb(with_site=False),
     )
-
-
-@router.callback_query(F.data == "more")
-async def more(cb: CallbackQuery, state: FSMContext):
-    await cb.answer()
-    await state.set_state(Form.menu)
-    await cb.message.answer("Выберите подарок:", reply_markup=menu_kb())
 
 
 @router.callback_query(F.data == "del:ask")
@@ -406,7 +406,10 @@ async def not_text(message: Message):
 
 @router.message()
 async def fallback(message: Message):
-    await message.answer("Нажмите /start, чтобы выбрать подарок.")
+    await message.answer(
+        "Подарок выбирается на странице акции. Если есть вопрос, напишите организатору.",
+        reply_markup=contact_kb(),
+    )
 
 
 # ---------- Вспомогательное ----------
