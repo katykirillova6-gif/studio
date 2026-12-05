@@ -96,6 +96,8 @@ a{color:inherit}
 .env.chosen{transform:translateY(-6px) scale(1.07);z-index:2}
 .env.done{opacity:.55}
 .env.done::before{content:"Открыт";position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;background:var(--gold);color:#2e0a12;font-size:11px;font-weight:600;white-space:nowrap;z-index:2}
+.env.locked{opacity:.4}
+.env.locked::before{content:"Нужен сайт"}
 .env.mineenv{opacity:1}
 .env.mineenv::before{content:"Ваш подарок"}
 
@@ -144,10 +146,14 @@ a{color:inherit}
 .acts{display:grid;gap:9px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:1px solid var(--bordo);border-radius:999px;background:var(--bordo);color:var(--cream);font:500 15px/1.2 var(--sans);text-decoration:none;cursor:pointer;transition:background .2s}
 .btn:hover{background:#8a2537}
+.btn:not(.ghost):not(.link){border:1px solid #55111f;background:linear-gradient(180deg,#a23247 0%,#7d1f31 48%,#651826 100%);box-shadow:inset 0 1px 0 rgba(255,225,215,.35),inset 0 -6px 12px rgba(60,5,15,.28),0 3px 0 #430c17,0 9px 14px rgba(40,5,12,.28);text-shadow:0 -1px 0 rgba(40,0,8,.35);transition:filter .2s,transform .12s,box-shadow .12s}
+.btn:not(.ghost):not(.link):hover{background:linear-gradient(180deg,#b13a50 0%,#8a2537 48%,#701c2d 100%);filter:none}
+.btn:not(.ghost):not(.link):active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,225,215,.3),inset 0 -6px 12px rgba(60,5,15,.28),0 1px 0 #430c17,0 4px 8px rgba(40,5,12,.28)}
 .btn.ghost{background:transparent;color:var(--bordo)}
 .btn.ghost:hover{background:rgba(116,28,44,.07)}
-.who .btn{border-color:var(--gold-l);background:var(--gold-l);color:#3a0f18}.who .btn:hover{background:#fff}
+.who .btn:not(.ghost){border-color:#b98b4c;background:linear-gradient(180deg,#ffe8bd 0%,#f7cf8c 50%,#eeb467 100%);color:#3a0f18;text-shadow:0 1px 0 rgba(255,245,220,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -6px 12px rgba(190,120,40,.25),0 3px 0 #a9783a,0 9px 14px rgba(0,0,0,.3)}.who .btn:not(.ghost):hover{background:linear-gradient(180deg,#fff0cf 0%,#fbd998 50%,#f3bd74 100%)}
 .who .btn.ghost{background:transparent;color:var(--gold-l)}.who .btn.ghost:hover{background:rgba(255,255,255,.08)}
+.swap{margin:6px 0 0;text-align:center}
 .btn.link{min-height:40px;border:0;background:transparent;color:var(--bordo);text-decoration:underline;text-underline-offset:3px}
 .prompt{margin:0 0 12px;padding:12px;border:1px solid #e1cfae;border-radius:8px;background:rgba(255,255,255,.6);font-size:13px;text-align:left;color:var(--ink)}
 .demo-note{margin:12px 0 0;padding:7px 10px;font-size:12.5px;background:#efe1c6;border-radius:6px;color:#6b4e2c}
@@ -198,16 +204,22 @@ form{display:grid;gap:11px;text-align:left}
 .pl1,.pl2{color:var(--milk)}.pl1 .pt,.pl2 .pt{color:var(--gold-l)}
 .pl1 .pm:hover,.pl2 .pm:hover{background:var(--gold-l);color:var(--wine)}
 .pl3,.pl4{color:var(--ink)}.pl3 .pt,.pl4 .pt{color:var(--bordo)}
-.pl3 .pm:hover,.pl4 .pm:hover{background:var(--bordo);color:var(--milk)}
+.pl .pm{transition:transform .12s,box-shadow .12s,filter .2s}
+.pl3 .pm,.pl4 .pm{border:1px solid;border-color:#b0485c #8a2537 #5c1424;background:linear-gradient(180deg,#a23247 0%,#7d1f31 48%,#651826 100%);color:var(--milk);text-shadow:0 -1px 0 rgba(40,0,8,.35);box-shadow:inset 0 1px 0 rgba(255,225,215,.35),inset 0 -5px 10px rgba(60,5,15,.28),0 3px 0 #430c17,0 8px 12px rgba(40,5,12,.25)}
+.pl1 .pm,.pl2 .pm{border:1px solid #b98b4c;background:linear-gradient(180deg,#ffe8bd 0%,#f7cf8c 50%,#eeb467 100%);color:#3a0f18;text-shadow:0 1px 0 rgba(255,245,220,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -5px 10px rgba(190,120,40,.25),0 3px 0 #a9783a,0 8px 12px rgba(0,0,0,.3)}
+.pl3 .pm:hover,.pl4 .pm:hover{background:linear-gradient(180deg,#b13a50 0%,#8a2537 48%,#701c2d 100%);color:var(--milk)}
+.pl1 .pm:hover,.pl2 .pm:hover{background:linear-gradient(180deg,#fff0cf 0%,#fbd998 50%,#f3bd74 100%);color:#3a0f18}
+.pl .pm:active{transform:translateY(2px)}
 .pl1 .pc{padding:0 19% 0 7%}.pl2 .pc{padding:0 13% 0 8%}.pl3 .pc{padding:0 24% 0 13%}.pl4 .pc{padding:0 5% 0 32%}
 @media(min-width:1100px){.pl .pd{max-width:none;white-space:nowrap;font-size:14.5px}}
 @media(max-width:700px){
 .pl{aspect-ratio:auto;filter:none}
+.pl3 .pm,.pl4 .pm{border:1px solid #b98b4c;background:linear-gradient(180deg,#ffe8bd 0%,#f7cf8c 50%,#eeb467 100%);color:#3a0f18;text-shadow:0 1px 0 rgba(255,245,220,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -5px 10px rgba(190,120,40,.25),0 3px 0 #a9783a,0 8px 12px rgba(0,0,0,.3)}.pl3 .pm:hover,.pl4 .pm:hover{background:linear-gradient(180deg,#fff0cf 0%,#fbd998 50%,#f3bd74 100%);color:#3a0f18}
 .pl .pi{position:relative;height:auto;aspect-ratio:var(--ar);filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
 .pl .pc{position:static;display:block;padding:12px 4px 0!important;color:var(--milk)}
 .pl .pt{position:absolute;left:0;right:0;top:0;height:calc((100vw - 28px)*var(--r));display:flex;align-items:center;padding:0 10%;font-size:19px}
 .pl3 .pt{padding:0 26% 0 14%}.pl4 .pt{padding:0 8% 0 34%}.pl1 .pt{padding:0 25% 0 8%;font-size:18px}.pl2 .pt{padding:0 14% 0 9%}
-.pl .pn{bottom:auto;height:calc((100vw - 28px)*var(--r));font-size:21px}.pl .pd{font-size:14px}.pl .pm{color:var(--gold-l);margin-top:10px}
+.pl .pn{bottom:auto;height:calc((100vw - 28px)*var(--r));font-size:21px}.pl .pd{font-size:14px}.pl .pm{color:#3a0f18;margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){.pl{opacity:1;transform:none;transition:none}.pl:hover .pi,.pl:hover .pc,.pl:hover .pn{transform:none!important}}
 .gm{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:30px 14px;overflow-y:auto;background:rgba(18,2,6,.62);opacity:0;transition:opacity .3s}
@@ -411,7 +423,7 @@ form{display:grid;gap:11px;text-align:left}
     <div class="rt">
       <h2 id="ct">Хотите такой же сайт с подарками для своих клиентов?</h2>
       <p>Расскажите, какие подарки хотите приготовить клиентам. Я предложу, как красиво подать их на сайте. А если у вас уже есть своя задумка — помогу её воплотить.</p>
-      <a class="btn" href="https://t.me/Katya_Kiyatkina" target="_blank" rel="noopener">Хочу такой же сайт</a>
+      <a class="btn" id="siteBot" href="https://t.me/podarki_ot_kati_bot?start=site" target="_blank" rel="noopener">Хочу такой же сайт</a>
     </div>
   </div>
 </section>
@@ -454,7 +466,7 @@ form{display:grid;gap:11px;text-align:left}
 <script>
 {
 /* ===== Настройки: в рабочей версии приходят с сервера ===== */
-const CFG={demo:true,portfolio:'https://esagensy.ru'};
+const CFG={demo:true,portfolio:'https://esagensy.ru',bot:'podarki_ot_kati_bot'};
 const GIFTS=[
   {id:1,kind:'request',title:'Видеоразбор вашего сайта',desc:'Если у вас уже есть сайт, я посмотрю его глазами человека, который впервые с вами знакомится, и запишу видео с рекомендациями. Пришлите ссылку на сайт и напишите, какое действие вы ждёте от посетителя.',until:'Заявку можно отправить до 31 декабря.',cta:'Отправить сайт на разбор'},
   {id:2,kind:'bonus',title:'Скидка 10% на разработку сайта',desc:'Скидка действует при заказе лендинга, многостраничного сайта или интернет-магазина. Максимальная сумма подарка — 5 000 ₽. Напишите мне, чем вы занимаетесь и какой сайт хотите сделать, и я подготовлю предложение с итоговой стоимостью.',until:'Скидка закрепляется оплатой проекта до 15 января включительно.',cta:'Обсудить сайт со скидкой'},
@@ -491,6 +503,8 @@ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep=ms=>new Promise(r=>setTimeout(r,reduce()?Math.min(ms,60):ms));
 const KEY='santa-gift-v5';
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},clear(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const NSKEY='santa-noswap-v1';
+const noSite={on:false,load(){try{this.on=localStorage.getItem(NSKEY)==='1'}catch(e){}},set(){this.on=true;try{localStorage.setItem(NSKEY,'1')}catch(e){}},clear(){this.on=false;try{localStorage.removeItem(NSKEY)}catch(e){}}};
 let demoAll=CFG.demo,demoOpened={},saved=null,busy=false,ended=false,lastFocus=null,P=0;
 
 /* ===== Сцена: расчёт положения слоёв ===== */
@@ -635,15 +649,16 @@ function syncGrid(){
   const mine=saved&&!demoAll?saved.env:null;
   grid.querySelectorAll('.env').forEach((b,i)=>{
     const opened=demoAll?!!demoOpened[i]:mine===i;
-    b.classList.toggle('done',opened||(!demoAll&&mine!=null)||ended);b.classList.toggle('mineenv',opened);
-    const dis=ended||(!demoAll&&mine!=null&&mine!==i);
+    const lock=noSite.on&&ENV[i].gift===1&&!opened&&!(saved&&!demoAll);
+    b.classList.toggle('done',opened||(!demoAll&&mine!=null)||ended||lock);b.classList.toggle('mineenv',opened);b.classList.toggle('locked',lock);
+    const dis=ended||lock||(!demoAll&&mine!=null&&mine!==i);
     b.setAttribute('aria-disabled',dis);
     const g=opened&&GIFTS.find(x=>x.id===(demoAll?demoOpened[i]:saved).id);
     b.setAttribute('aria-label',g?`Конверт ${i+1}: ваш подарок, ${g.title}`:`Конверт ${i+1}`);
   });
   $('mineBtn').hidden=!(saved&&!demoAll);
   $('pickTitle').textContent=ended?'Санта уже раздал все подарки':'Добро пожаловать в секретную комнату Санты!';
-  $('cap').textContent=ended?'Акция завершилась. Спасибо, что заглянули!':(saved&&!demoAll?'Ваш конверт уже открыт. Подарок можно посмотреть ещё раз.':'Выберите один конверт и узнайте, что Санта приготовил для вас.');
+  $('cap').textContent=ended?'Акция завершилась. Спасибо, что заглянули!':(saved&&!demoAll?'Ваш конверт уже открыт. Подарок можно посмотреть ещё раз.':(noSite.on?'Конверты с видеоразбором недоступны. Выберите другой: замена одна.':'Выберите один конверт и узнайте, что Санта приготовил для вас.'));
   render();
 }
 const code=()=>'SANTA-'+Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
@@ -652,6 +667,7 @@ const giftOf=i=>GIFTS.find(x=>x.id===ENV[i].gift);
 grid.addEventListener('click',e=>{
   const b=e.target.closest('.env');if(!b||busy||ended||!pick.classList.contains('live'))return;
   const i=+b.dataset.i;
+  if(noSite.on&&ENV[i].gift===1&&!(saved&&saved.env===i))return;
   if(demoAll){if(demoOpened[i]){saved=demoOpened[i];lastFocus=b;showGift(null);return}const g=giftOf(i);saved=demoOpened[i]={id:g.id,env:i,code:code(),claimed:false};openEnvelope(b,i);return}
   if(saved){if(saved.env===i){lastFocus=b;showGift(null)}return}
   const g=giftOf(i);if(!g)return;
@@ -708,9 +724,10 @@ function view(html,fromRect,then){
 function closeView(){veil.classList.remove('on');setTimeout(()=>{veil.hidden=true},reduce()?0:300);document.body.style.overflow='';if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true})}
 function showGift(fromRect,then){
   const g=GIFTS.find(x=>x.id===saved.id);if(!g)return;
-  const acts=saved.claimed?`<p class="desc">Заявка уже отправлена. Номер обращения: <b>${saved.code}</b></p>`:`<button class="btn" type="button" data-act="form" data-focus>${g.cta}</button>`;
-  const codeBox=g.kind==='bonus'?`<div class="code"><span>Код подарка</span><strong>${saved.code}</strong></div>`:'';
-  view(`<p class="wow">СЮРПРИЗ!</p><p class="gmsg">${ENV[saved.env].msg}</p><span class="rule" aria-hidden="true"></span><p class="lt">Ваш подарок</p><h2 id="lt">${g.title}</h2><p class="desc">${g.desc}</p><p class="until">${g.until}</p>${codeBox}<div class="acts">${acts}</div><div id="more"></div>`,fromRect,then);
+  const acts=saved.claimed?`<p class="desc">Заявка уже отправлена. Номер обращения: <b>${saved.code}</b></p>`:`<a class="btn" href="https://t.me/${CFG.bot}?start=gift${g.id}" target="_blank" rel="noopener" data-focus>${g.cta}</a>`;
+  const swapLink=(g.id===1&&!saved.claimed&&!noSite.on)?'<p class="swap"><button class="btn link" type="button" data-act="swap">Нет сайта? Выбрать другой конверт</button></p>':'';
+  const codeBox='';
+  view(`<p class="wow">СЮРПРИЗ!</p><p class="gmsg">${ENV[saved.env].msg}</p><span class="rule" aria-hidden="true"></span><p class="lt">Ваш подарок</p><h2 id="lt">${g.title}</h2><p class="desc">${g.desc}</p><p class="until">${g.until}</p>${codeBox}<div class="acts">${acts}</div>${swapLink}<div id="more"></div>`,fromRect,then);
 }
 function showForm(){
   const g=GIFTS.find(x=>x.id===saved.id);
@@ -739,6 +756,10 @@ letter.addEventListener('click',async e=>{
   if(act==='prompt')$('more').innerHTML='<p class="prompt">Здесь появится текст промпта с кнопкой «Скопировать».</p><p class="demo-note">Демо: текст добавим, когда он будет готов.</p>';
   if(act==='copy'){try{await navigator.clipboard.writeText(saved.code);a.textContent='Код скопирован'}catch(err){a.textContent='Код сохранён на этом устройстве'}}
   if(act==='retry'){closeView()}
+  if(act==='swap'){
+    noSite.set();if(demoAll){Object.keys(demoOpened).forEach(k=>{if(demoOpened[k].id===1)delete demoOpened[k]})}else store.clear();
+    saved=null;lastFocus=null;closeView();syncGrid();
+  }
 });
 veil.addEventListener('click',e=>{if(e.target===veil)closeView()});
 document.addEventListener('keydown',e=>{
@@ -749,7 +770,7 @@ document.addEventListener('keydown',e=>{
 document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
 
 /* ===== Демо-панель ===== */
-function reset(){store.clear();saved=null;ended=false;demoOpened={};GIFTS.forEach(g=>{if(g.limit)g.left=g.limit});syncGrid()}
+function reset(){store.clear();noSite.clear();saved=null;ended=false;demoOpened={};GIFTS.forEach(g=>{if(g.limit)g.left=g.limit});syncGrid()}
 if(CFG.demo){
   const box=$('demoBox'),hide=()=>{box.hidden=true;$('demoBtn').setAttribute('aria-expanded','false')};
   const leaveAll=()=>{demoAll=false;$('demoAllBox').checked=false};
@@ -765,7 +786,7 @@ if(CFG.demo){
 }else $('demo').remove();
 
 /* ===== Старт ===== */
-renderGrid();
+renderGrid();noSite.load();
 if(!demoAll){const s=store.get();if(s&&GIFTS.some(g=>g.id===s.id))saved=s}
 P=0;layout();P=progress();P1=P;render();syncGrid();
 }
