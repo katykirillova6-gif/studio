@@ -132,6 +132,19 @@ a{color:inherit}
 .letter{--cw:min(92vw,430px);position:relative;width:var(--cw);margin:auto;border:0 solid transparent;
   border-image:url(img/card.webp) 405 72 199 72 fill/calc(var(--cw)*.496) calc(var(--cw)*.0882) calc(var(--cw)*.2438) calc(var(--cw)*.0882) stretch;
   padding:calc(var(--cw)*.5) calc(var(--cw)*.13) calc(var(--cw)*.16);color:var(--ink);text-align:center;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55))}
+.docv{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px 12px;background:rgba(18,2,6,.62);opacity:0;transition:opacity .3s}
+.docv.on{opacity:1}.docv[hidden]{display:none}
+.docp{position:relative;width:min(94vw,680px);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;background:var(--cream);color:var(--ink);border-radius:6px;box-shadow:0 26px 60px rgba(0,0,0,.55);border:1px solid #c9ae80}
+.docp .x{top:-14px;right:-6px}
+.docp .dh{padding:30px 34px 14px;border-bottom:1px solid rgba(110,30,45,.2)}
+.docp h2{margin:0;font:italic 500 clamp(24px,5.6vw,30px)/1.15 "Playfair Display",Georgia,serif;color:var(--bordo)}
+.docp .db{overflow-y:auto;padding:18px 34px 30px;text-align:left;font-size:15px;line-height:1.55;overscroll-behavior:contain}
+.docp .db h3{margin:22px 0 6px;font:600 16px/1.3 var(--sans);color:var(--bordo)}
+.docp .db h3:first-child{margin-top:0}
+.docp .db p{margin:0 0 9px}
+.docp .db .dn{font-size:13px;color:var(--muted)}
+.docp .db a{color:var(--bordo)}
+@media(max-width:700px){.docp .dh{padding:26px 20px 12px}.docp .db{padding:14px 20px 26px;font-size:14.5px}}
 .x{position:absolute;top:-16px;right:-8px;z-index:2;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cream);color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer}
 .x svg{width:18px;height:18px}
 .letter .wow{margin:0;font-size:12px;letter-spacing:.2em;color:#9a7a48}
@@ -212,14 +225,18 @@ form{display:grid;gap:11px;text-align:left}
 .pl .pm:active{transform:translateY(2px)}
 .pl1 .pc{padding:0 19% 0 7%}.pl2 .pc{padding:0 13% 0 8%}.pl3 .pc{padding:0 24% 0 13%}.pl4 .pc{padding:0 5% 0 32%}
 @media(min-width:1100px){.pl .pd{max-width:none;white-space:nowrap;font-size:14.5px}}
-@media(max-width:700px){
-.pl{aspect-ratio:auto;filter:none}
-.pl3 .pm,.pl4 .pm{border:1px solid #b98b4c;background:linear-gradient(180deg,#ffe8bd 0%,#f7cf8c 50%,#eeb467 100%);color:#3a0f18;text-shadow:0 1px 0 rgba(255,245,220,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -5px 10px rgba(190,120,40,.25),0 3px 0 #a9783a,0 8px 12px rgba(0,0,0,.3)}.pl3 .pm:hover,.pl4 .pm:hover{background:linear-gradient(180deg,#fff0cf 0%,#fbd998 50%,#f3bd74 100%);color:#3a0f18}
-.pl .pi{position:relative;height:auto;aspect-ratio:var(--ar);filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
-.pl .pc{position:static;display:block;padding:12px 4px 0!important;color:var(--milk)}
-.pl .pt{position:absolute;left:0;right:0;top:0;height:calc((100vw - 28px)*var(--r));display:flex;align-items:center;padding:0 10%;font-size:19px}
-.pl3 .pt{padding:0 26% 0 14%}.pl4 .pt{padding:0 8% 0 34%}.pl1 .pt{padding:0 25% 0 8%;font-size:18px}.pl2 .pt{padding:0 14% 0 9%}
-.pl .pn{bottom:auto;height:calc((100vw - 28px)*var(--r));font-size:21px}.pl .pd{font-size:14px}.pl .pm{color:#3a0f18;margin-top:10px}
+@media(max-width:820px){
+.pl{width:min(100%,460px);margin-left:auto;margin-right:auto;aspect-ratio:var(--sq);container-type:inline-size}
+.pl picture{display:contents}
+.pl .pc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:0;padding:var(--pp)}
+.pl .pt{position:static;display:block;height:auto;padding:0;margin:0 0 2.2cqw;font-size:5.6cqw;line-height:1.1;text-wrap:balance}
+.pl .pd{margin:0 0 3.4cqw;max-width:none;white-space:normal;font-size:3.8cqw;line-height:1.38}
+.pl .pm{margin-top:0;padding:2.5cqw 6cqw;font-size:3.8cqw}
+.pl1{--pp:41% 10% 11%}.pl3{--pp:33% 13% 13%}.pl2{--pp:13% 12% 22%}.pl4{--pp:34% 12% 13%}
+.pl1 .pt{position:absolute;left:8%;top:9%;width:47%;height:31%;margin:0;display:flex;align-items:center;justify-content:center;font-size:5.4cqw}
+.pl1 .pn{left:59%;right:7%;top:8%;bottom:auto;height:33%;font-size:12cqw}
+.pl3 .pm,.pl4 .pm{border:1px solid;border-color:#b0485c #8a2537 #5c1424;background:linear-gradient(180deg,#a23247 0%,#7d1f31 48%,#651826 100%);color:var(--milk);text-shadow:0 -1px 0 rgba(40,0,8,.35);box-shadow:inset 0 1px 0 rgba(255,225,215,.35),inset 0 -5px 10px rgba(60,5,15,.28),0 3px 0 #430c17,0 8px 12px rgba(40,5,12,.25)}
+.pl3 .pm:hover,.pl4 .pm:hover{background:linear-gradient(180deg,#b13a50 0%,#8a2537 48%,#701c2d 100%);color:var(--milk)}
 }
 @media(prefers-reduced-motion:reduce){.pl{opacity:1;transform:none;transition:none}.pl:hover .pi,.pl:hover .pc,.pl:hover .pn{transform:none!important}}
 .gm{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:30px 14px;overflow-y:auto;background:rgba(18,2,6,.62);opacity:0;transition:opacity .3s}
@@ -252,12 +269,22 @@ form{display:grid;gap:11px;text-align:left}
 .wk .wf{position:absolute;inset:0;pointer-events:none;border:solid transparent;border-width:calc(var(--st)*var(--k)) calc(var(--ss)*var(--k)) calc(var(--sb)*var(--k));border-image-source:var(--src);border-image-slice:var(--st) var(--ss) var(--sb);border-image-repeat:stretch}
 .wk .wc{position:absolute;left:calc(var(--ps)*var(--k));right:calc(var(--ps)*var(--k));bottom:0;height:calc(var(--pb)*var(--k));margin:0;display:flex;align-items:center;justify-content:center;padding:0 3%;text-align:center;font-size:clamp(11.5px,3.6cqw,15px);line-height:1.25;color:var(--muted)}
 .wk.f1 .wc{padding-bottom:calc(46*var(--k))}.wk.f2 .wc{padding-bottom:calc(20*var(--k))}.wk .wc i{font-style:normal}.wk .wc b{font-weight:600;color:var(--bordo)}@media(min-width:601px){.works li:nth-child(4n+3) .wk.f1{--pt:55;--ps:54;--pb:211;--st:150;--ss:150;--sb:320;--src:url(img/fr2.webp)}.works li:nth-child(4n+3) .wk.f1 .wc{padding-bottom:calc(20*var(--k))}.works li:nth-child(4n+4) .wk.f2{--pt:52;--ps:44;--pb:202;--st:90;--ss:90;--sb:215;--src:url(img/fr1.webp)}.works li:nth-child(4n+4) .wk.f2 .wc{padding-bottom:calc(46*var(--k))}}
-@container (max-width:430px){.wk .wc{flex-direction:column;gap:0;line-height:1.15;font-size:11px}.wk .wc span{margin:0}.wk .wc i{display:none}.wk .wc b{font-size:1.05em}}.wk .wc span{margin-left:.3em}
+@container (max-width:430px){.wk .wc{font-size:12px;line-height:1.25;padding:0 2%}}.wk .wc span{margin-left:.3em}.wk .wc .wt{margin:0}
 @media(max-width:600px){.works ul{grid-template-columns:1fr}}
+.gifts{padding-bottom:40px}.works{padding-top:40px;padding-bottom:40px}.about{padding-top:40px;padding-bottom:40px;min-height:0}.cta{padding-top:36px}
+@media(min-width:701px){.works{padding-bottom:20px}.about{padding-top:0}}
 @media(prefers-reduced-motion:reduce){.works li{opacity:1;transform:none;transition:none}}
 .about .paper b{font-weight:600;color:var(--bordo)}
 .about .paper .ask{margin-top:14px;padding-top:12px;border-top:1px solid #b98f4e;font:italic 500 clamp(17px,2vw,21px)/1.3 "Playfair Display",Georgia,serif;color:var(--ink);text-wrap:balance}
 .about .paper .ask b{white-space:nowrap;font-weight:600;color:var(--bordo);background:linear-gradient(transparent 62%,rgba(197,160,109,.45) 62%)}
+@media(max-width:760px){
+.about .paper{--pw:min(100%,400px);width:var(--pw);aspect-ratio:1086/1448;margin:0 auto;padding:calc(min(100vw - 28px,400px)*.58) calc(min(100vw - 28px,400px)*.12) calc(min(100vw - 28px,400px)*.1);background:none;box-shadow:none;filter:drop-shadow(0 22px 28px rgba(0,0,0,.5));display:flex;flex-direction:column;justify-content:center;text-align:center}
+.about .paper::after{content:"";position:absolute;inset:0;background:url(img/ab-m.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.about .paper .head{display:block;margin:0 0 8px}
+.about .paper h2{position:relative;z-index:3;margin:0;font-size:clamp(23px,6.6vw,28px);line-height:1.12}
+.about .paper p{position:relative;z-index:3;margin:0;font-size:clamp(13.5px,3.8vw,15px);line-height:1.45}
+.about .avatar{position:absolute;z-index:1;left:30.6%;top:9.4%;width:38.8%;height:29.2%;margin:0}
+.about .avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-position:50% 25%}}
 @media(min-width:761px){
 .about .paper{--pw:min(1000px,calc(100vw - 28px));max-width:1000px;aspect-ratio:1774/887;padding:calc(var(--pw)*.082) calc(var(--pw)*.105) calc(var(--pw)*.08) calc(var(--pw)*.41);background:none;box-shadow:none;filter:drop-shadow(0 26px 34px rgba(0,0,0,.5));display:flex;flex-direction:column;justify-content:center}
 .about .paper .head{display:block;margin:0 0 10px}
@@ -312,10 +339,13 @@ form{display:grid;gap:11px;text-align:left}
 .cta .rt h2{margin:0 0 calc(22*var(--u));font:italic 500 clamp(24px,calc(54*var(--u)),44px)/1.12 "Playfair Display",Georgia,serif;color:var(--bordo);text-wrap:balance}
 .cta .rt p{margin:0 0 calc(34*var(--u));font-size:clamp(14px,calc(24*var(--u)),19px);line-height:1.45;max-width:26em}
 @media(max-width:700px){
-.cta .book{--u:calc((100vw - 28px)/780);width:calc(780*var(--u));height:auto}
-.cta .view{width:calc(780*var(--u))}
-.cta .rt{position:relative;left:auto;width:auto;top:auto;bottom:auto;margin-top:12px;padding:26px 22px 30px;background:url(img/lb-page.webp) center/100% 100% no-repeat}
-.cta .rt h2{font-size:26px;margin-bottom:12px}.cta .rt p{font-size:15px;margin-bottom:20px}
+.cta .book{--W:min(100vw - 28px,400px);--u:calc(var(--W)/780);width:var(--W);height:auto;aspect-ratio:910/1729;background:url(img/cta-m.webp) center/100% 100% no-repeat;filter:drop-shadow(0 22px 28px rgba(0,0,0,.5))}
+.cta .view,.cta .scene{display:contents}
+.cta .scene .bk{display:none}
+.cta .env{left:15%;top:5%;width:70%}
+.cta .env .lt span{font-size:calc(var(--W)*.7*.0818)}
+.cta .rt{position:absolute;left:12%;right:12%;top:54%;bottom:7%;width:auto;margin:0;padding:0;background:none;align-items:center;text-align:center;justify-content:center}
+.cta .rt h2{font-size:clamp(20px,5.6vw,24px);margin:0 0 8px}.cta .rt p{font-size:clamp(13px,3.6vw,14.5px);line-height:1.4;margin:0 0 14px}
 }
 </style>
 </head>
@@ -364,20 +394,20 @@ form{display:grid;gap:11px;text-align:left}
 <section class="gifts" aria-labelledby="gt">
   <div class="wrap">
     <h2 id="gt">Какие подарки подготовил Санта</h2>
-    <article class="pl pl1" style="--r:0.2307;--ar:1400/323">
-      <img class="pi" src="img/pl1.webp" alt="" width="1400" height="323" loading="lazy">
+    <article class="pl pl1" style="--r:0.2307;--ar:1400/323;--sq:760/744">
+      <picture><source media="(max-width:820px)" srcset="img/sq1.webp"><img class="pi" src="img/pl1.webp" alt="" width="1400" height="323" loading="lazy"></picture>
       <span class="pn" aria-hidden="true">10%</span><div class="pc"><h3 class="pt">Скидка на разработку сайта</h3><p class="pd">Максимальная скидка — 5 000 ₽.</p><button type="button" class="pm" data-i="0">Подробнее</button></div>
     </article>
-    <article class="pl pl3" style="--r:0.2950;--ar:1400/413">
-      <img class="pi" src="img/pl3.webp" alt="" width="1400" height="413" loading="lazy">
+    <article class="pl pl3" style="--r:0.2950;--ar:1400/413;--sq:597/595">
+      <picture><source media="(max-width:820px)" srcset="img/sq3.webp"><img class="pi" src="img/pl3.webp" alt="" width="1400" height="413" loading="lazy"></picture>
       <div class="pc"><h3 class="pt">Первый экран сайта в подарок</h3><p class="pd">Покажу, как мог бы выглядеть ваш сайт, на примере первого экрана.</p><button type="button" class="pm" data-i="2">Подробнее</button></div>
     </article>
-    <article class="pl pl2" style="--r:0.2550;--ar:1400/357">
-      <img class="pi" src="img/pl2.webp" alt="" width="1400" height="357" loading="lazy">
+    <article class="pl pl2" style="--r:0.2550;--ar:1400/357;--sq:604/592">
+      <picture><source media="(max-width:820px)" srcset="img/sq2.webp"><img class="pi" src="img/pl2.webp" alt="" width="1400" height="357" loading="lazy"></picture>
       <div class="pc"><h3 class="pt">Видеоразбор вашего сайта</h3><p class="pd">Посмотрю на сайт глазами клиента и подготовлю видео с предложениями по доработке и идеями по дизайну.</p><button type="button" class="pm" data-i="1">Подробнее</button></div>
     </article>
-    <article class="pl pl4" style="--r:0.2457;--ar:1400/344">
-      <img class="pi" src="img/pl4.webp" alt="" width="1400" height="344" loading="lazy">
+    <article class="pl pl4" style="--r:0.2457;--ar:1400/344;--sq:592/596">
+      <picture><source media="(max-width:820px)" srcset="img/sq4.webp"><img class="pi" src="img/pl4.webp" alt="" width="1400" height="344" loading="lazy"></picture>
       <div class="pc"><h3 class="pt">Структура вашего сайта</h3><p class="pd">Составлю план вашего сайта: какие нужны блоки и что в них разместить.</p><button type="button" class="pm" data-i="3">Подробнее</button></div>
     </article>
   </div>
@@ -388,14 +418,14 @@ form{display:grid;gap:11px;text-align:left}
   <div class="wrap">
     <h2 id="wt">Мои работы</h2>
     <ul>
-      <li><div class="wk f1"><img class="ws" src="img/works/zefir.webp" alt="Главный экран сайта: ZEFIR-SVET" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>ZEFIR-SVET</b> <span><i>— </i>подарки из зефира</span></p></div></li>
-      <li><div class="wk f2"><img class="ws" src="img/works/elena.webp" alt="Главный экран сайта: Елена Лежён" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>Елена Лежён</b> <span><i>— </i>эксперт по стилю и цвету</span></p></div></li>
-      <li><div class="wk f1"><img class="ws" src="img/works/filius.webp" alt="Главный экран сайта: Мастерская Филиуса" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>Мастерская Филиуса</b> <span><i>— </i>детские анимационные программы</span></p></div></li>
-      <li><div class="wk f2"><img class="ws" src="img/works/kzto.webp" alt="Главный экран сайта: KZTO" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>KZTO</b> <span><i>— </i>стальные дизайн-радиаторы</span></p></div></li>
-      <li><div class="wk f1"><img class="ws" src="img/works/rebalance.webp" alt="Главный экран сайта: Татьяна Дупик, РЕБАЛАНС" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>Татьяна Дупик, РЕБАЛАНС</b> <span><i>— </i>врач-терапевт, массаж и фитнес</span></p></div></li>
-      <li><div class="wk f2"><img class="ws" src="img/works/gritsuk.webp" alt="Главный экран сайта: Gritsuk Interior" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>Gritsuk Interior</b> <span><i>— </i>проектирование и реализация интерьеров</span></p></div></li>
-      <li><div class="wk f1"><img class="ws" src="img/works/kopytnoe.webp" alt="Главный экран сайта: Копытное дело" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>Копытное дело</b> <span><i>— </i>обрезка и лечение копыт КРС</span></p></div></li>
-      <li><div class="wk f2"><img class="ws" src="img/works/romero.webp" alt="Главный экран сайта: Юлия Ромеро" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><b>Юлия Ромеро</b> <span><i>— </i>обучение астропсихологии</span></p></div></li>
+      <li><div class="wk f1"><img class="ws" src="img/works/zefir.webp" alt="Главный экран сайта: ZEFIR-SVET" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>ZEFIR-SVET</b> <span><i>— </i>подарки из зефира</span></span></p></div></li>
+      <li><div class="wk f2"><img class="ws" src="img/works/elena.webp" alt="Главный экран сайта: Елена Лежён" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>Елена Лежён</b> <span><i>— </i>эксперт по стилю и цвету</span></span></p></div></li>
+      <li><div class="wk f1"><img class="ws" src="img/works/filius.webp" alt="Главный экран сайта: Мастерская Филиуса" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>Мастерская Филиуса</b> <span><i>— </i>детские анимационные программы</span></span></p></div></li>
+      <li><div class="wk f2"><img class="ws" src="img/works/kzto.webp" alt="Главный экран сайта: KZTO" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>KZTO</b> <span><i>— </i>стальные дизайн-радиаторы</span></span></p></div></li>
+      <li><div class="wk f1"><img class="ws" src="img/works/rebalance.webp" alt="Главный экран сайта: Татьяна Дупик, РЕБАЛАНС" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>Татьяна Дупик, РЕБАЛАНС</b> <span><i>— </i>врач-терапевт, массаж и фитнес</span></span></p></div></li>
+      <li><div class="wk f2"><img class="ws" src="img/works/gritsuk.webp" alt="Главный экран сайта: Gritsuk Interior" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>Gritsuk Interior</b> <span><i>— </i>проектирование и реализация интерьеров</span></span></p></div></li>
+      <li><div class="wk f1"><img class="ws" src="img/works/kopytnoe.webp" alt="Главный экран сайта: Копытное дело" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>Копытное дело</b> <span><i>— </i>обрезка и лечение копыт КРС</span></span></p></div></li>
+      <li><div class="wk f2"><img class="ws" src="img/works/romero.webp" alt="Главный экран сайта: Юлия Ромеро" width="1200" height="750" loading="lazy"><div class="wf" aria-hidden="true"></div><p class="wc"><span class="wt"><b>Юлия Ромеро</b> <span><i>— </i>обучение астропсихологии</span></span></p></div></li>
     </ul>
   </div>
 </section>
@@ -440,12 +470,14 @@ form{display:grid;gap:11px;text-align:left}
   </div>
   </div>
   <nav aria-label="Ссылки">
-    <a href="#" data-soon>Условия акции</a>
-    <a href="#" data-soon>Политика конфиденциальности</a>
+    <a href="#terms" data-doc="terms">Условия акции</a>
+    <a href="#policy" data-doc="policy">Политика конфиденциальности</a>
   </nav>
 </footer>
 </div>
 </main>
+
+<div class="docv" id="docv" hidden><div class="docp" role="dialog" aria-modal="true" aria-labelledby="dt" id="docp"><button type="button" class="x" id="docx" aria-label="Закрыть"><svg><use href="#close"/></svg></button><div class="dh"><h2 id="dt"></h2></div><div class="db" id="dbody" tabindex="0"></div></div></div>
 
 <div class="theater" id="theater" hidden><div class="bd"></div></div>
 <div class="veil" id="veil" hidden><div class="letter" role="dialog" aria-modal="true" aria-labelledby="lt" id="letter"></div></div>
@@ -767,7 +799,18 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeView();
   if(e.key==='Tab'){const fs=[...letter.querySelectorAll('button,a[href],input,textarea,select')];if(!fs.length)return;const a=fs[0],z=fs[fs.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
 });
-document.querySelectorAll('[data-soon]').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+const DOCS={terms:{t:"Условия акции «Тайный Санта»",h:"<h3>1. Организатор</h3><p>ИП Кияткина Екатерина Сергеевна, ИНН 182810780645, ОГРНИП 325180000075884, Удмуртская Республика, г. Воткинск, ул. 1 Мая, д. 15А, офис 75. Email: katya.kirillova.s@mail.ru. Телефон: +7 912 463-59-13.</p>\n<h3>2. Что это за акция</h3><p>«Тайный Санта» — новогодняя акция организатора на сайте studio.esagensy.ru/santa. Посетитель открывает один из конвертов и получает подарок. Подарок достаётся каждому, кто открыл конверт и выполнил условия получения. Результат не зависит от случая: конверты различаются только тем, какой из четырёх подарков в них лежит. Акция не является лотереей, конкурсом или азартной игрой.</p>\n<h3>3. Сроки</h3><p>Акция проходит с 7 декабря 2026 года по 31 декабря 2026 года включительно. Конверт можно открыть и подарок получить в этот период.</p><p><b>До 31 декабря 2026 года включительно</b> нужно отправить заявку на подарки:<br>— подарок 1 «Видеоразбор вашего сайта»;<br>— подарок 3 «Первый экран сайта в подарок»;<br>— подарок 4 «Структура вашего сайта».</p><p><b>До 15 января 2027 года включительно</b> нужно закрепить оплатой проекта подарок 2 «Скидка 10% на разработку сайта».</p><p>Организатор вправе досрочно завершить акцию или изменить условия, опубликовав новую редакцию на этой странице. Заявки, принятые до изменения, выполняются на прежних условиях.</p>\n<h3>4. Кто может участвовать</h3><p>Дееспособные физические лица, ИП и организации из любой страны, у которых есть бизнес или проект. Один участник (человек или компания) может получить один подарок.</p>\n<h3>5. Подарки и что в них входит</h3>\n<p><b>Подарок 1. Видеоразбор вашего сайта.</b> Организатор записывает видео с рекомендациями по существующему сайту участника. Для заявки нужны ссылка на сайт и описание того, какое действие участник ждёт от посетителя. Подарок предоставляется один раз по одному сайту. Срок подготовки — до 3 рабочих дней с момента, когда организатор получил всё необходимое для работы.</p>\n<p><b>Подарок 2. Скидка 10% на разработку сайта.</b> Скидка действует при заказе лендинга, сайта-визитки, многостраничного сайта или интернет-магазина. Максимальная сумма скидки — 5 000 ₽. Например, при стоимости проекта 50 000 ₽ скидка составит 5 000 ₽, и участник заплатит 45 000 ₽; при стоимости 70 000 ₽ скидка тоже 5 000 ₽, и итог 65 000 ₽. Скидка закрепляется оплатой проекта до 15 января 2027 года включительно. Она действует только при заказе новой разработки сайта и не применяется к доработкам и правкам существующих сайтов, в том числе сайтов, которые организатор уже делал для этого клиента, и к услугам поддержки.</p>\n<p><b>Подарок 3. Первый экран сайта в подарок.</b> Организатор готовит один вариант первого экрана для бизнеса участника в виде изображения для компьютера. Для заявки нужны сведения о деятельности участника и об услуге, которую он хочет представить. Заказывать сайт для получения подарка не нужно. Организатор вправе уточнить недостающие сведения. Срок подготовки — до 5 рабочих дней с момента, когда организатор получил всё необходимое для работы.</p>\n<p><b>Подарок 4. Структура вашего сайта.</b> Организатор составляет план сайта: список страниц и блоков, для каждого блока — пояснение, что написать и какие фотографии подобрать. Для заявки нужны сведения о предложении участника, его клиентах и цели сайта. Срок подготовки — до 3 рабочих дней с момента, когда организатор получил всё необходимое для работы.</p>\n<p>В подарки 1, 3 и 4 не входят написание текстов, разработка сайта, дизайн страниц, хостинг, домен, подбор и покупка фотографий. Это можно заказать отдельно.</p>\n<h3>6. Как получить подарок</h3><p>1. Откройте конверт на сайте и нажмите кнопку заявки.<br>2. Перейдите в Telegram-бот акции и подтвердите согласие на обработку персональных данных.<br>3. Ответьте на вопросы бота и оставьте удобный способ связи.<br>4. Организатор свяжется с вами и согласует детали. Организатор отвечает на заявку в течение 1 рабочего дня.</p><p>Если Telegram недоступен, напишите организатору в <a href=\"https://max.ru/u/f9LHodD0cOLJx0xQNGvDEi16SE_sS0AaAa8ORsAvVixFMSq-_wW-SDwxyes\" target=\"_blank\" rel=\"noopener\">MAX</a>.</p>\n<h3>7. Количество подарков</h3><p>Общий лимит подарков не установлен. Если загрузка организатора не позволит выполнять заявки в заявленные сроки, он вправе временно приостановить приём заявок и сообщит об этом на сайте.</p>\n<h3>8. Что нельзя</h3><p>Подарок нельзя обменять на деньги или передать третьим лицам без согласия организатора. Организатор вправе отказать, если заявка не соответствует условиям или участник сообщил заведомо неверные сведения.</p>\n<h3>9. Персональные данные</h3><p>Организатор обрабатывает данные участников по <a href=\"#policy\" data-doc=\"policy\">Политике обработки персональных данных</a> и только с согласия, которое участник даёт в боте до начала сбора данных.</p>\n<h3>10. Прочее</h3><p>Организатор не отвечает за сбои связи и работу Telegram, MAX и интернета. Вопросы по акции: katya.kirillova.s@mail.ru.</p>\n<p class=\"dn\">Редакция от 6 декабря 2026 года.</p>"},policy:{t:"Политика обработки персональных данных",h:"<h3>1. Общие положения</h3><p>1.1. Оператор персональных данных — ИП Кияткина Екатерина Сергеевна, ИНН 182810780645, ОГРНИП 325180000075884, адрес: Удмуртская Республика, г. Воткинск, ул. 1 Мая, д. 15А, офис 75. Email: katya.kirillova.s@mail.ru, телефон: +7 912 463-59-13.</p><p>1.2. Политика составлена на основании Федерального закона от 27.07.2006 № 152-ФЗ «О персональных данных» и действует для страницы акции «Тайный Санта» (studio.esagensy.ru/santa) и Telegram-бота акции.</p><p>1.3. Пользуясь сайтом и ботом, вы подтверждаете, что ознакомились с политикой.</p>\n<h3>2. Какие данные собираются</h3><p>2.1. Через бота: имя, имя пользователя и идентификатор в Telegram, предпочитаемый способ связи, телефон или email (если вы их указали), сведения о вашем бизнесе или проекте, ссылка на ваш сайт, текст ваших ответов.</p><p>2.2. Через сайт данные не собираются: на странице нет форм, аналитики и рекламных пикселей. Если аналитика будет подключена, политика будет обновлена.</p><p>2.3. Специальные категории данных (здоровье, убеждения и т. п.) не собираются. Просим не указывать их в ответах.</p>\n<h3>3. Цели обработки</h3><p>3.1. Принять и выполнить вашу заявку на подарок, связаться с вами, подготовить подарок.</p><p>3.2. Подготовить коммерческое предложение и заключить договор, если вы заинтересуетесь разработкой сайта.</p><p>3.3. Данные не используются для массовой рассылки без вашего отдельного согласия.</p>\n<h3>4. Правовое основание</h3><p>Ваше согласие, которое вы даёте в боте нажатием кнопки до сбора данных, а также необходимость заключить договор по вашей инициативе.</p>\n<h3>5. Действия с данными и сроки</h3><p>5.1. Сбор, запись, хранение, использование, передача (в случаях, указанных в разделе 6), блокирование, удаление, в том числе с использованием средств автоматизации.</p><p>5.2. Данные хранятся до достижения целей, до отзыва согласия или в течение 12 месяцев после окончания акции, если не возникнет необходимость хранить их дольше по закону или по договору. После этого они уничтожаются или обезличиваются.</p>\n<h3>6. Где хранятся данные и кому передаются</h3><p>6.1. Бот акции работает на сервере хостинг-провайдера, заявки поступают оператору в личные сообщения Telegram.</p><p>6.2. Для работы используются Telegram, хостинг-провайдер, на сервере которого запущен бот, и мессенджер MAX (если вы решите написать туда).</p><p>6.3. Данные не передаются третьим лицам, кроме сервисов из п. 6.2 и случаев, которые требует закон.</p><p>6.4. Принимаются организационные и технические меры защиты данных. Доступ имеет только оператор.</p>\n<h3>7. Ваши права</h3><p>Вы можете запросить информацию о своих данных, их уточнение, блокирование или удаление, отозвать согласие. Напишите на katya.kirillova.s@mail.ru или в бот (команда /delete). Ответ будет дан в сроки, которые установлены законом. Отзыв согласия не отменяет обработку, выполненную до него. Вы также вправе обратиться в Роскомнадзор.</p>\n<h3>8. Изменения</h3><p>Политика может обновляться. Новая редакция вступает в силу с момента публикации на этой странице.</p>\n<p class=\"dn\">Редакция от 6 декабря 2026 года.</p>"}};
+const docv=$('docv'),dbody=$('dbody');let docFocus=null;
+function openDoc(k,from){const d=DOCS[k];if(!d)return;$('dt').textContent=d.t;dbody.innerHTML=d.h;docFocus=from||docFocus;
+  if(docv.hidden){docv.hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>docv.classList.add('on'))}
+  dbody.scrollTop=0;$('docx').focus({preventScroll:true})}
+function closeDoc(){docv.classList.remove('on');setTimeout(()=>{docv.hidden=true},reduce()?0:300);if(veil.hidden)document.body.style.overflow='';if(docFocus&&docFocus.isConnected)docFocus.focus({preventScroll:true});docFocus=null}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-doc]');if(a){e.preventDefault();openDoc(a.dataset.doc,a)}});
+$('docx').addEventListener('click',closeDoc);
+docv.addEventListener('click',e=>{if(e.target===docv)closeDoc()});
+document.addEventListener('keydown',e=>{if(docv.hidden)return;if(e.key==='Escape'){e.stopPropagation();closeDoc()}
+  if(e.key==='Tab'){const fs=[...$('docp').querySelectorAll('button,a[href]')];const a=fs[0],z=fs[fs.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}},true);
+
 
 /* ===== Демо-панель ===== */
 function reset(){store.clear();noSite.clear();saved=null;ended=false;demoOpened={};GIFTS.forEach(g=>{if(g.limit)g.left=g.limit});syncGrid()}
@@ -814,7 +857,7 @@ gm.addEventListener('click',e=>{if(e.target===gm)gclose()});
 document.addEventListener('keydown',e=>{if(!gm.hidden&&e.key==='Escape'){e.stopPropagation();gclose()}},true)}
 
 (function(){const c=document.querySelector('.cta');if(!c)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){c.classList.add('go','now');return}
-new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){c.classList.add('go');o.disconnect()}},{threshold:.33}).observe(c.querySelector('.view'))})();
+new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){c.classList.add('go');o.disconnect()}},{threshold:.33}).observe(c.querySelector('.book'))})();
 </script>
 </body>
 </html>
