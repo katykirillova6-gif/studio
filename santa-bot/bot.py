@@ -66,6 +66,8 @@ GIFT_NAMES = {
 }
 
 # шаг: (ключ, вопрос, варианты кнопок или None для свободного текста)
+HAS_SITE = ("Есть ли сайт", "У вас уже есть сайт?", ["Сайта ещё нет", "Сайт есть"])
+
 FLOWS = {
     "gift1": [
         ("Сайт", "Пришлите ссылку на ваш сайт.", None),
@@ -82,12 +84,14 @@ FLOWS = {
          ["В декабре", "В январе", "Пока не знаю"]),
     ],
     "gift3": [
+        HAS_SITE,
         ("Чем занимается", "Кратко опишите вашу деятельность.", None),
         ("Первый экран и цель сайта",
          "Что вы хотели бы показать на первом экране сайта: какую услугу или продукт? "
          "И какая главная цель у будущего сайта?", None),
     ],
     "gift4": [
+        HAS_SITE,
         ("Чем занимается",
          "Кратко опишите вашу деятельность: чем занимаетесь, что продаёте или какие услуги оказываете "
          "и кто к вам обращается.", None),
@@ -98,6 +102,21 @@ FLOWS = {
         ("Задумка", "Есть своя задумка или хотите, чтобы я что-то предложила?", ["Есть задумка", "Нужны идеи"]),
     ],
 }
+# если на первом шаге выбрано «Сайт есть», остальные вопросы берутся отсюда
+EXISTING_SITE_FLOWS = {
+    "gift3": [
+        HAS_SITE,
+        ("Сайт", "Пришлите ссылку на ваш сайт.", None),
+        ("Первый экран",
+         "Что вас не устраивает в текущем первом экране и какую услугу или продукт на нём нужно показать?", None),
+    ],
+    "gift4": [
+        HAS_SITE,
+        ("Сайт", "Пришлите ссылку на ваш сайт.", None),
+        ("Что изменить", "Что вас не устраивает в сайте и какого результата вы от него ждёте?", None),
+    ],
+}
+
 INTRO = {"gift2": "Скидка до 10% действует при заказе нового сайта. Доработки и корректировки старых сайтов в неё не входят."}
 
 CONTACT_OPTIONS = {"tg": "В Telegram", "max": "В MAX", "phone": "По телефону"}
@@ -280,15 +299,21 @@ async def start_gift(message: Message, state: FSMContext, uid: int, gift: str):
         await state.clear()
         await message.answer("Эта заявка уже у меня. Я отвечу в течение 1 рабочего дня.")
         return
-    await state.update_data(gift=gift, step=0, answers=[])
+    await state.update_data(gift=gift, step=0, answers=[], existing=False)
     await state.set_state(Form.answering)
     if gift in INTRO:
         await message.answer(INTRO[gift])
     await ask_step(message, gift, 0)
 
 
-async def ask_step(message: Message, gift: str, step: int):
-    key, question, options = FLOWS[gift][step]
+def get_flow(gift: str, existing: bool = False) -> list:
+    if existing and gift in EXISTING_SITE_FLOWS:
+        return EXISTING_SITE_FLOWS[gift]
+    return FLOWS[gift]
+
+
+async def ask_step(message: Message, gift: str, step: int, existing: bool = False):
+    key, question, options = get_flow(gift, existing)[step]
     markup = None
     if options:
         markup = kb([[(o, f"ans:{i}")] for i, o in enumerate(options)])
@@ -298,11 +323,15 @@ async def ask_step(message: Message, gift: str, step: int):
 async def record_answer(message: Message, state: FSMContext, answer: str):
     data = await state.get_data()
     gift, step = data["gift"], data["step"]
-    answers = data["answers"] + [(FLOWS[gift][step][0], answer)]
+    existing = data.get("existing", False)
+    if step == 0 and gift in EXISTING_SITE_FLOWS and answer == "Сайт есть":
+        existing = True
+    flow = get_flow(gift, existing)
+    answers = data["answers"] + [(flow[step][0], answer)]
     step += 1
-    await state.update_data(answers=answers, step=step)
-    if step < len(FLOWS[gift]):
-        await ask_step(message, gift, step)
+    await state.update_data(answers=answers, step=step, existing=existing)
+    if step < len(flow):
+        await ask_step(message, gift, step, existing)
     else:
         await state.set_state(Form.contact)
         await message.answer(
@@ -314,7 +343,7 @@ async def record_answer(message: Message, state: FSMContext, answer: str):
 @router.message(Form.answering, F.text)
 async def answer_text(message: Message, state: FSMContext):
     data = await state.get_data()
-    options = FLOWS[data["gift"]][data["step"]][2]
+    options = get_flow(data["gift"], data.get("existing", False))[data["step"]][2]
     if options:
         await message.answer("Выберите вариант кнопкой.")
         return
@@ -324,7 +353,7 @@ async def answer_text(message: Message, state: FSMContext):
 @router.callback_query(Form.answering, F.data.startswith("ans:"))
 async def answer_button(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
-    options = FLOWS[data["gift"]][data["step"]][2]
+    options = get_flow(data["gift"], data.get("existing", False))[data["step"]][2]
     idx = int(cb.data.split(":", 1)[1])
     await cb.answer()
     if not options or idx >= len(options):
