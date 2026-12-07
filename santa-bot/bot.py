@@ -40,6 +40,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
     CallbackQuery,
+    FSInputFile,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     Message,
@@ -48,6 +49,28 @@ from aiogram.types import (
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_CHAT_ID = os.getenv("ADMIN_CHAT_ID", "").strip()
 POLICY_URL = os.getenv("POLICY_URL", "").strip()
+CHECKLIST_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "checklist.pdf")
+CHECKLIST_FILE_ID = ""  # после первой отправки Telegram отдаёт id файла, дальше шлём по нему
+
+
+async def send_checklist(message: Message):
+    """Чек-лист в подарок к любому подарку. Ошибка отправки не должна ломать приём заявки."""
+    global CHECKLIST_FILE_ID
+    caption = "Чек-лист для проверки своего сайта по закону о персональных данных. Дополнительно к подарку."
+    try:
+        if CHECKLIST_FILE_ID:
+            doc = CHECKLIST_FILE_ID
+        elif os.path.exists(CHECKLIST_PATH):
+            doc = FSInputFile(CHECKLIST_PATH, filename="Чек-лист проверки сайта.pdf")
+        else:
+            logging.warning("Файл чек-листа не найден: %s", CHECKLIST_PATH)
+            return
+        sent = await message.answer_document(doc, caption=caption)
+        if sent and sent.document:
+            CHECKLIST_FILE_ID = sent.document.file_id
+    except Exception as e:  # noqa: BLE001
+        logging.warning("Не удалось отправить чек-лист: %s", e)
+
 TERMS_URL = os.getenv("TERMS_URL", "").strip()
 MAX_URL = os.getenv("MAX_URL", "").strip()
 SITE_URL = os.getenv("SITE_URL", "https://studio.esagensy.ru/santa/").strip()
@@ -437,6 +460,8 @@ async def finish(message: Message, state: FSMContext, bot: Bot, user):
         "Если захотите удалить свои данные, напишите /delete.",
         reply_markup=contact_kb(with_site=False),
     )
+    if gift != "site":
+        await send_checklist(message)
 
 
 @router.callback_query(F.data == "del:ask")
