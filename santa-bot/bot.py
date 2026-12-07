@@ -58,7 +58,7 @@ async def send_checklist(message: Message):
     global CHECKLIST_FILE_ID
     caption = (
         "🎁 И ещё один подарок от Санты — ваш новогодний чек-лист для проверки своего сайта ✨🎄\n\n"
-        "Если хотите, я сама сделаю разбор вашего сайта по этому списку. Напишите мне: @Katya_Kiyatkina 💬"
+        "Если хотите, чтобы я проверила ваш сайт по этому списку, напишите мне: @Katya_Kiyatkina. Обсудим формат и условия 💬"
     )
     try:
         if CHECKLIST_FILE_ID:
