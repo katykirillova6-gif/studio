@@ -771,13 +771,13 @@ async function openEnvelope(btn,i){
   th.appendChild(sv);th.hidden=false;
   const startT=`translate(${r0.left}px,${r0.top}px) scale(${r0.width/ew})`,endT=`translate(${tx}px,${ty}px)`;
   sv.style.transform=startT;sv.style.setProperty('--t',endT);
-  await sleep(140);btn.style.visibility='hidden';th.classList.add('on');
+  await sleep(140);btn.style.visibility='hidden';th.classList.add('on');window.santaRustle&&window.santaRustle('lift');
   if(!reduce()&&sv.animate){await sv.animate([{transform:startT},{transform:`translate(${tx}px,${ty-20}px) scale(1.03)`,offset:.75},{transform:endT}],{duration:650,easing:'cubic-bezier(.25,.8,.25,1)'}).finished}
   sv.style.transform=endT;
   sv.classList.add('shake');await sleep(220);sv.classList.remove('shake');
-  sv.classList.add('open','lit');sparks(th,tx+ew*e.ax,ty+eh*e.ay);
+  sv.classList.add('open','lit');window.santaRustle&&window.santaRustle('open');sparks(th,tx+ew*e.ax,ty+eh*e.ay);
   await sleep(330);sv.classList.add('back');await sleep(300);
-  const card=sv.querySelector('.cw img');card.style.transform='translateY(-58%)';
+  const card=sv.querySelector('.cw img');card.style.transform='translateY(-58%)';window.santaRustle&&window.santaRustle('card');
   await sleep(620);
   const cr=card.getBoundingClientRect();
   sv.classList.add('gone');
@@ -955,6 +955,24 @@ function start(){if(!a){a=new Audio('audio/ambient.mp3');a.loop=true;a.preload='
   if(p&&p.then)p.then(ok).catch(()=>{on=false;ui()});else ok()}
 function stop(){if(!a)return;on=false;ui();fade(0,500,()=>a.pause())}
 function save(v){try{localStorage.setItem('santaSound',v)}catch(e){}}
+/* шорох бумаги: синтезируется в браузере, играет только при включённом звуке */
+let cx=null,nb=null;
+window.santaRustle=function(kind){try{
+  if(!on)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!cx)cx=new AC();if(cx.state==='suspended')cx.resume();
+  if(!nb){nb=cx.createBuffer(1,cx.sampleRate*1.2,cx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const dur=kind==='open'?.55:kind==='card'?.7:.45,peak=kind==='open'?.16:.11,t0=cx.currentTime+.01;
+  const src=cx.createBufferSource();src.buffer=nb;src.playbackRate.value=.9+Math.random()*.3;
+  const hp=cx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1800;
+  const bp=cx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=4200;bp.Q.value=.6;
+  const g=cx.createGain();g.gain.setValueAtTime(0,t0);
+  const n=kind==='card'?5:7;
+  for(let k=0;k<n;k++){const t=t0+Math.random()*dur*.85,v=peak*(.35+Math.random()*.65);
+    g.gain.linearRampToValueAtTime(v,t+.012);g.gain.linearRampToValueAtTime(v*.2,t+.045+Math.random()*.04)}
+  g.gain.linearRampToValueAtTime(0,t0+dur);
+  src.connect(hp);hp.connect(bp);bp.connect(g);g.connect(cx.destination);
+  src.start(t0,Math.random()*.5,dur+.05);
+}catch(e){}};
 b.classList.add('pulse');
 b.addEventListener('click',()=>{b.classList.remove('pulse');if(on){off=true;save('off');stop()}else{off=false;save('on');start()}});
 function first(e){if(b.contains(e.target)||on||off||a)return;start()}
