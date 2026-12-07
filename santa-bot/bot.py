@@ -419,8 +419,16 @@ async def pick_contact(cb: CallbackQuery, state: FSMContext, bot: Bot):
     kind = cb.data.split(":", 1)[1]
     await cb.answer()
     if kind == "tg":
-        await state.update_data(contact="В Telegram")
-        await finish(cb.message, state, bot, cb.from_user)
+        if cb.from_user.username:
+            await state.update_data(contact="В Telegram")
+            await finish(cb.message, state, bot, cb.from_user)
+        else:
+            await state.update_data(contact_kind="tg")
+            await state.set_state(Form.contact_value)
+            await cb.message.answer(
+                "У вас в Telegram не указан ник, и мне будет сложно найти вас в чате. "
+                "Напишите, пожалуйста, ваш ник (например, @name) или другой удобный способ связи."
+            )
     elif kind in ("phone", "max"):
         await state.update_data(contact_kind=kind)
         await state.set_state(Form.contact_value)
@@ -434,6 +442,13 @@ async def pick_contact(cb: CallbackQuery, state: FSMContext, bot: Bot):
 async def contact_value(message: Message, state: FSMContext, bot: Bot):
     data = await state.get_data()
     text = clean(message.text)
+    if data.get("contact_kind") == "tg":
+        if len(text) < 3:
+            await message.answer("Напишите ник в Telegram, например @name, или другой способ связи.")
+            return
+        await state.update_data(contact=f"В Telegram, ника в профиле нет. Написал: {text}")
+        await finish(message, state, bot, message.from_user)
+        return
     digits = re.sub(r"\D", "", text)
     if not 10 <= len(digits) <= 15:
         await message.answer("Не похоже на номер телефона. Напишите его ещё раз, например +7 900 000-00-00.")
