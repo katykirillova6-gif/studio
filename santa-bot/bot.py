@@ -57,7 +57,8 @@ async def send_checklist(message: Message):
     """Чек-лист в подарок к любому подарку. Ошибка отправки не должна ломать приём заявки."""
     global CHECKLIST_FILE_ID
     caption = (
-        "🎁 И ещё один подарок от Санты — ваш новогодний чек-лист для проверки своего сайта ✨🎄"
+        "🎁 И ещё один подарок от Санты — ваш новогодний чек-лист для проверки своего сайта ✨🎄\n\n"
+        "Если хотите, я сама сделаю разбор вашего сайта по этому списку. Напишите мне 💬"
     )
     try:
         if CHECKLIST_FILE_ID:
@@ -488,6 +489,11 @@ async def finish(message: Message, state: FSMContext, bot: Bot, user):
     await message.answer("\n\n".join(parts), reply_markup=contact_kb(with_site=False))
     if gift != "site":
         await send_checklist(message)
+    await message.answer(
+        "✨ А если хотите такой же сайт для своих клиентов, обратитесь ко мне, "
+        "и вместе решим, что можно сделать.",
+        reply_markup=contact_kb(with_site=False),
+    )
 
 
 @router.callback_query(F.data == "del:ask")
