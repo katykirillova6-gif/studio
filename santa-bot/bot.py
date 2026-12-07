@@ -56,7 +56,9 @@ CHECKLIST_FILE_ID = ""  # после первой отправки Telegram от
 async def send_checklist(message: Message):
     """Чек-лист в подарок к любому подарку. Ошибка отправки не должна ломать приём заявки."""
     global CHECKLIST_FILE_ID
-    caption = "Чек-лист для проверки своего сайта по закону о персональных данных. Дополнительно к подарку."
+    caption = (
+        "🎁 И ещё один подарок от Санты — ваш новогодний чек-лист для проверки своего сайта ✨🎄"
+    )
     try:
         if CHECKLIST_FILE_ID:
             doc = CHECKLIST_FILE_ID
@@ -80,6 +82,13 @@ TZ = timezone(timedelta(hours=int(os.getenv("TZ_OFFSET_HOURS", "4"))))  # Сам
 MAX_ANSWER_LEN = 500
 
 # ---------- Сценарии ----------
+GIFT_TITLES = {
+    "gift1": "видеоразбор вашего сайта",
+    "gift2": "скидка до 10% на разработку сайта",
+    "gift3": "первый экран вашего сайта",
+    "gift4": "структура вашего сайта",
+}
+
 GIFT_NAMES = {
     "gift1": "№ 1, видеоразбор сайта",
     "gift2": "№ 2, скидка до 10%",
@@ -189,10 +198,18 @@ def links_line() -> str:
 
 
 CONSENT_TEXT = (
-    "Привет! Это секретная комната Санты.\n"
     "Чтобы принять заявку, мне нужно ваше согласие на обработку данных. "
     "Я сохраню только то, что вы напишете здесь, и использую это, чтобы подготовить подарок и связаться с вами."
 )
+
+
+def consent_intro(gift: str | None) -> str:
+    head = "🎄 Привет! Это секретная комната Санты."
+    if gift in GIFT_TITLES:
+        return f"{head}\n🎁 Ваш подарок: {GIFT_TITLES[gift]}\n\n"
+    if gift == "site":
+        return f"{head}\n✨ Расскажете, какой сайт с подарками хотите для своих клиентов, и я отвечу.\n\n"
+    return head + "\n\n"
 
 
 async def ask_consent(message: Message, state: FSMContext, gift: str | None):
@@ -200,7 +217,7 @@ async def ask_consent(message: Message, state: FSMContext, gift: str | None):
     await state.update_data(gift=gift)
     await state.set_state(Form.consent)
     await message.answer(
-        CONSENT_TEXT + links_line(),
+        consent_intro(gift) + CONSENT_TEXT + links_line(),
         reply_markup=kb([[("Согласен(на)", "consent:yes"), ("Не согласен(на)", "consent:no")]]),
         disable_web_page_preview=True,
     )
@@ -453,13 +470,22 @@ async def finish(message: Message, state: FSMContext, bot: Bot, user):
     if gift != "site":
         REQUESTED_GIFT[uid] = gift
     await state.clear()
-    await message.answer(
-        "Заявка принята. Я отвечу в течение 1 рабочего дня.\n"
-        "Подарки я делаю в порядке очереди: разбор сайта и структура занимают до 3 рабочих дней, первый экран до 5.\n"
-        "Новогодние праздники рабочими днями не считаются: если заявка пришла в конце декабря, подарок я отправлю после праздников.\n"
-        "Если захотите удалить свои данные, напишите /delete.",
-        reply_markup=contact_kb(with_site=False),
-    )
+    parts = ["🎅 Санта принял вашу заявку и ответит в течение 1 рабочего дня."]
+    if gift in GIFT_TITLES:
+        parts.append(f"🎁 Ваш подарок: {GIFT_TITLES[gift]}")
+    if gift == "gift2":
+        parts.append("💰 Скидка закрепляется предоплатой: 10% до 31 декабря, 5% до 15 января включительно.")
+    elif gift in GIFT_TITLES:
+        parts.append(
+            "🕰 Подарки готовятся в порядке очереди: видеоразбор и структура сайта занимают до 3 рабочих дней, "
+            "первый экран до 5. Сроки могут меняться в зависимости от загруженности."
+        )
+        parts.append(
+            "❄️ Новогодние праздники рабочими днями не считаются: если заявка пришла в конце декабря, "
+            "подарок будет отправлен после них."
+        )
+    parts.append("🔒 Если захотите удалить свои данные, напишите /delete.")
+    await message.answer("\n\n".join(parts), reply_markup=contact_kb(with_site=False))
     if gift != "site":
         await send_checklist(message)
 
