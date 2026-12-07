@@ -504,11 +504,12 @@ async def finish(message: Message, state: FSMContext, bot: Bot, user):
     await message.answer("\n\n".join(parts), reply_markup=contact_kb(with_site=False))
     if gift != "site":
         await send_checklist(message)
-    await message.answer(
-        "✨ А если хотите такой же сайт для своих клиентов, обратитесь ко мне, "
-        "и вместе решим, что можно сделать.",
-        reply_markup=contact_kb(with_site=False),
-    )
+    if gift != "site":
+        await message.answer(
+            "✨ А если хотите такой же сайт для своих клиентов, обратитесь ко мне, "
+            "и вместе решим, что можно сделать.",
+            reply_markup=contact_kb(with_site=False),
+        )
 
 
 @router.callback_query(F.data == "del:ask")
