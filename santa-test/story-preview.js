@@ -205,7 +205,8 @@ ENV.forEach((v,i)=>{
 });
 function sync(){
  const {current:t,history,swaps}=game;
- $('guide').textContent=t?'Твой подарок можно посмотреть ещё раз.':history.length?'Выбери другой конверт. Осталось замен — '+swaps+'.':'Выбери конверт и узнай, что приготовили для тебя Снегурочки.';
+ const times=n=>n===1?'1 раз':n+' раза';
+ $('guide').textContent=(t?'Твой подарок можно посмотреть ещё раз. ':'Выбери конверт и узнай, что приготовили для тебя Снегурочки. ')+(swaps>0?(t||history.length?'Если подарок не подойдёт, можно открыть другой конверт: осталось замен — '+swaps+'.':'Если подарок не подойдёт, можно ещё '+times(swaps)+' выбрать другой конверт.'):'Замены закончились.');
  $('mine').hidden=!t;
  $('passes').replaceChildren();
  history.forEach((item,index)=>{
@@ -216,7 +217,7 @@ function sync(){
  });
  Array.from($('letters').children).forEach((el,i)=>{
   const chosen=t?.slot===i;
-  el.disabled=working||(t?!chosen:history.some(x=>x.slot===i));
+  el.disabled=working||(t?(chosen||swaps<=0||history.some(x=>x.slot===i)):history.some(x=>x.slot===i));
   el.classList.toggle('chosen',chosen);
   el.setAttribute('aria-label','Конверт '+(i+1)+(chosen?', мой подарок':''));
  })
@@ -238,8 +239,7 @@ function transferDialog(t){
 function passDialog(t){
  show(`<div class="trim">Для друга</div><h2 id="giftName">Передарить подарок?</h2>
  <p>После подтверждения ты получишь ссылку для друга и сможешь открыть другой конверт. Вернуть этот подарок уже не получится.</p>
- ${t.gift>=5?'<p>Друг сможет участвовать в розыгрыше этой услуги.</p>':''}
- <p>После замены останется ещё ${game.swaps-1}.</p>
+  <p>После замены останется ещё ${game.swaps-1}.</p>
  <div class="actions"><button class="primary" id="confirm">Создать ссылку</button></div>
  <button class="link" id="cancel">Оставить себе</button>`);
  $('cancel').onclick=()=>renderGift();
@@ -259,13 +259,13 @@ function renderGift(){
  const g=GIFTS[t.gift-1],draw=!!g.pool,done=t.status!=='open';
  const author=g.by||(draw?'Мари Краснова':'Екатерина Кияткина');
  const link='https://t.me/'+CFG.bot+'?start=gift'+t.gift+'_'+t.id;
- const action=done?'Мой подарок в Telegram':draw?'Участвовать в розыгрыше':'Забрать подарок себе';
+ const action=done?'Мой подарок в Telegram':'Забрать подарок себе';
  show(`<div class="trim lbl">Пожелание от Снегурочки</div><p class="greeting">${ENV[t.slot].msg}</p>
  <div class="trim lbl">Твой подарок</div><h2 id="giftName">${g.title}</h2>
  <p>${g.desc}</p>
  ${(g.price||g.worth)?'<p class="price"><s>'+(g.price?g.price[0]:g.worth)+'</s><b>'+(g.price?g.price[1]:'0 ₽')+'</b></p>':''}
- ${(draw||g.until)?'<p class="condition">':''}${draw?(g.id===5?'Разыгрываем 5 диагностик.':'Разыгрываем одну услугу.')+' Участие нужно подтвердить в боте.':(g.until||'')}${(draw||g.until)?'</p>':''}
- ${done?'<p><b>'+(draw?'Участие подтверждено':'Подарок получен')+'</b></p>':''}
+ ${g.until?'<p class="condition">'+g.until+'</p>':''}
+ ${done?'<p><b>Подарок получен</b></p>':''}
  ${byLine(author)}
  <div class="actions"><a class="primary" href="${link}" target="_blank" rel="noopener noreferrer">${action}</a>
  ${done?'':'<button class="primary ghost" id="pass">Порадовать близкого</button>'}</div>
@@ -336,7 +336,6 @@ async function boot(){
    if(item.accepted){history.replaceState(null,'','/');renderGift();return}
    const g=GIFTS[item.gift-1];
    show(`<div class="trim">Подарок от друга</div><h2 id="giftName">${g.title}</h2><p>${g.desc}</p>
-   ${g.pool?'<p>Это приглашение в розыгрыш от Мари Красновой.</p>':''}
    <div class="actions"><button class="primary" id="accept">Принять подарок</button></div>`);
    $('accept').onclick=async ev=>{
     ev.target.disabled=true;

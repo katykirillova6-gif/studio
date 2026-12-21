@@ -7,6 +7,12 @@ async function previewRequest(path,options){
   const pool=GIFTS.filter(g=>!demo.history.some(t=>t.gift===g.id));
   const gift=pool[Math.floor(Math.random()*pool.length)].id;
   demo.current={slot,gift,status:'open',id:crypto.randomUUID()};
+ }else if(action==='open'&&demo.current&&demo.swaps>0&&slot!==demo.current.slot&&!demo.history.some(t=>t.slot===slot)){
+  // замена подарка: прежний подарок уходит в историю, открывается новый
+  demo.history.push({...demo.current,used:true});demo.swaps--;
+  const pool=GIFTS.filter(g=>!demo.history.some(t=>t.gift===g.id));
+  const gift=pool[Math.floor(Math.random()*pool.length)].id;
+  demo.current={slot,gift,status:'open',id:crypto.randomUUID()};
  }
  return Response.json(demo);
 }
