@@ -815,7 +815,7 @@ body:not(.door-mode) .choices{margin-top:calc(2*var(--g))!important}
 .welcome #people button:nth-child(5){left:83.4%!important}
 .film .welcome .cast>.hint,.cast>.hint{position:absolute!important;left:0;right:0;bottom:2.6svh!important;z-index:5;opacity:calc(var(--caption,1)*var(--names,1))!important}
 }
-@media(min-width:821px) and (min-aspect-ratio:1/1){.cast .girls{min-height:0!important;max-height:none!important;height:auto!important;object-fit:contain!important;aspect-ratio:2400/1762}}
+@media(min-width:821px) and (min-aspect-ratio:1/1){.cast .girls{min-height:0!important;max-height:none!important;height:auto!important;object-fit:contain!important;aspect-ratio:2400/1800}}
 
 /* Снегурочки крупно: видны примерно до пояса и подарки в руках, без приближения; имена — при прокрутке */
 @media(min-width:821px) and (min-aspect-ratio:1/1){
