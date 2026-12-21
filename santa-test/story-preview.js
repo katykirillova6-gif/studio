@@ -611,7 +611,7 @@ async function drawStory(){
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c030a00');g.addColorStop(.3,'#1c030a22');g.addColorStop(1,'#12020a88');c.fillStyle=g;c.fillRect(0,0,W,H);
  c.textAlign='center';c.fillStyle='#fff0d9';c.shadowColor='#12000a';c.shadowBlur=16;
  c.font='500 84px "Playfair Display"';
- let y=wrapText(c,'Я загадала желание на 2027 год и получила подарок от\u00a0Снегурочек!',W/2,520,880,92);
+ let y=wrapText(c,'Я загадал(а) желание на 2027 год и получил(а) подарок от\u00a0Снегурочек!',W/2,520,880,92);
  if(t){
   const env=await loadImg('img/env'+(t.slot+1)+'.webp');
   if(env){c.save();c.translate(W/2,y+190);c.rotate(-.045);c.shadowBlur=36;c.shadowOffsetY=18;c.drawImage(env,-330,-(330*env.height/env.width)/2,660,330*env.height/env.width);c.restore()}
