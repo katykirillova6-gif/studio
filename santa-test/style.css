@@ -1136,3 +1136,13 @@ video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit
 
 /* телефон: старая скважина (entrance-m) не должна появляться до запуска скриптов */
 @media(max-aspect-ratio:11/10){#lock{display:none!important}#doorM{display:block}#door{display:none}}
+
+/* всплывающие карточки: без обводок, крестик маленьким золотым кружком, заметная тонкая полоса прокрутки справа */
+dialog{outline:0!important;border:0!important;overflow-y:scroll}
+@supports not selector(::-webkit-scrollbar){dialog{scrollbar-width:thin;scrollbar-color:#b08650aa transparent}}
+dialog::-webkit-scrollbar{width:5px}
+dialog::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+dialog::-webkit-scrollbar-thumb{background:#b08650aa;border-radius:3px}
+dialog .close,dialog .close.round{width:30px!important;height:30px!important;top:14px!important;right:14px!important;border:0!important;outline:0!important;border-radius:50%!important;background:linear-gradient(145deg,#e8c27e,#c4954f)!important;color:#4d171e!important;box-shadow:none!important;display:grid;place-items:center;padding:0}
+dialog .close svg{width:13px!important;height:13px!important}
+dialog .close:before,dialog .close:after{display:none!important}
