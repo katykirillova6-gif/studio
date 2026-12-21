@@ -541,7 +541,7 @@ function sceneTick(){
  // мягкий микс: музыка тише в комнате, где слышен камин
  const room=sine(seg(p,.55,.9))*clamp(jb/(vh*.8))*roomMix;
  if(soundOn){
-  music.volume=clamp(lerp(.2,.05,room)*(matchMedia('(pointer:coarse)').matches?2.8:1),0,1);
+  music.volume=clamp(matchMedia('(pointer:coarse)').matches?lerp(.45,.12,room):lerp(.2,.05,room),0,1);
   if(fbA.gain)fbA.gain.gain.value=music.volume;
   roomFilm.muted=false;roomFilm.volume=clamp(room*.9);
  }
@@ -560,7 +560,9 @@ async function fbPlay(){
  fbA.src=src;fbA.gain=g;
 }
 function fbStop(){try{fbA.src&&fbA.src.stop()}catch(e){}fbA.src=null;fbA.gain=null}
-async function setSound(on,byUser){if(on){$('sound').classList.remove('pulse');$('sndh').classList.remove('on')}
+let soundBusy=false;
+async function setSound(on,byUser){if(soundBusy)return;soundBusy=true;try{await setSound0(on,byUser)}finally{soundBusy=false}}
+async function setSound0(on,byUser){if(on){$('sound').classList.remove('pulse');$('sndh').classList.remove('on')}
  if(on){
   // как на основной странице: звук создаётся новым объектом прямо в момент нажатия
   if(!music.__fresh){const m=new Audio('audio/ambient.mp3');m.loop=true;m.preload='auto';m.volume=music.volume;m.__fresh=true;try{music.pause()}catch(e){}music=m}
@@ -570,7 +572,7 @@ async function setSound(on,byUser){if(on){$('sound').classList.remove('pulse');$
   if(AC&&!fbA.ctx){try{fbA.ctx=new AC();fbA.ctx.resume()}catch(e){}}
   try{
    await Promise.race([music.play(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),1500))]);
-   ok=!music.paused&&music.readyState>1;
+   ok=!music.paused;
   }catch(e){err=String(e&&e.message||e)}
   if(!ok){
    music.pause();
