@@ -1133,3 +1133,6 @@ video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit
 .welcome #people button:nth-child(5){--bx:calc(50% + var(--pw)*.18)!important}
 .welcome #people button:nth-child(4),.welcome #people button:nth-child(5){--by:calc(var(--pt) + var(--ph)*.635)!important}
 }
+
+/* телефон: старая скважина (entrance-m) не должна появляться до запуска скриптов */
+@media(max-aspect-ratio:11/10){#lock{display:none!important}#doorM{display:block}#door{display:none}}

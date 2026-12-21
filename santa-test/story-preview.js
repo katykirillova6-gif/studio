@@ -542,23 +542,26 @@ function sceneTick(){
  if(soundOn){
   music.volume=clamp(matchMedia('(pointer:coarse)').matches?lerp(.45,.12,room):lerp(.2,.05,room),0,1);
   if(fbA.gain)fbA.gain.gain.value=music.volume;
-  roomFilm.muted=false;roomFilm.volume=clamp(room*.9);
+  if(fbA.src){roomFilm.muted=true;if(fbA.fgain)fbA.fgain.gain.value=clamp(room*.9)}else{roomFilm.muted=false;roomFilm.volume=clamp(room*.9)}
  }
 }
 const tick=()=>{if(!story)story=requestAnimationFrame(sceneTick)};window.sceneHook=sceneTick;
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick();
 
-const fbA={ctx:null,src:null,gain:null,buf:null};
+const fbA={ctx:null,src:null,gain:null,buf:null,fsrc:null,fgain:null,fbuf:null};
+const coarse=matchMedia('(pointer:coarse)').matches;
 async function fbPlay(){
  if(!fbA.ctx)throw new Error('no AudioContext');
  await fbA.ctx.resume();
  if(!fbA.buf){const r=await fetch('audio/ambient.mp3');if(!r.ok)throw new Error('http '+r.status);const ab=await r.arrayBuffer();fbA.buf=await new Promise((res,rej)=>fbA.ctx.decodeAudioData(ab,res,rej))}
+ if(!fbA.fbuf){try{const r=await fetch('audio/fire.mp3');const ab=await r.arrayBuffer();fbA.fbuf=await new Promise((res,rej)=>fbA.ctx.decodeAudioData(ab,res,rej))}catch(e){fbA.fbuf=null}}
  fbStop();
  const src=fbA.ctx.createBufferSource();src.buffer=fbA.buf;src.loop=true;
- const g=fbA.ctx.createGain();g.gain.value=.5;src.connect(g);g.connect(fbA.ctx.destination);src.start(0);
+ const g=fbA.ctx.createGain();g.gain.value=.45;src.connect(g);g.connect(fbA.ctx.destination);src.start(0);
  fbA.src=src;fbA.gain=g;
+ if(fbA.fbuf){const f=fbA.ctx.createBufferSource();f.buffer=fbA.fbuf;f.loop=true;const fg=fbA.ctx.createGain();fg.gain.value=0;f.connect(fg);fg.connect(fbA.ctx.destination);f.start(0);fbA.fsrc=f;fbA.fgain=fg}
 }
-function fbStop(){try{fbA.src&&fbA.src.stop()}catch(e){}fbA.src=null;fbA.gain=null}
+function fbStop(){try{fbA.src&&fbA.src.stop()}catch(e){}try{fbA.fsrc&&fbA.fsrc.stop()}catch(e){}fbA.src=null;fbA.gain=null;fbA.fsrc=null;fbA.fgain=null}
 let soundBusy=false;
 async function setSound(on,byUser){if(soundBusy)return;soundBusy=true;try{await setSound0(on,byUser)}finally{soundBusy=false}}
 async function setSound0(on,byUser){if(on){$('sound').classList.remove('pulse');$('sndh').classList.remove('on')}
@@ -569,7 +572,8 @@ async function setSound0(on,byUser){if(on){$('sound').classList.remove('pulse');
   let ok=false,err='';
   const AC=window.AudioContext||window.webkitAudioContext;
   if(AC&&!fbA.ctx){try{fbA.ctx=new AC();fbA.ctx.resume()}catch(e){}}
-  try{
+  if(coarse&&AC){try{await fbPlay();ok=true}catch(e){err=String(e&&e.message||e)}}
+  if(!ok)try{
    await Promise.race([music.play(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),1500))]);
    ok=!music.paused;
   }catch(e){err=String(e&&e.message||e)}
@@ -577,7 +581,7 @@ async function setSound0(on,byUser){if(on){$('sound').classList.remove('pulse');
    music.pause();
    try{await fbPlay()}catch(e){err+=' / '+String(e&&e.message||e);$('sndh').textContent='Не удалось включить звук ('+err.slice(0,70)+')';$('sndh').classList.add('on');return}
   }
-  soundOn=true;roomFilm.muted=false;roomFilm.volume=0;roomFilm.play().catch(()=>{});
+  soundOn=true;if(!fbA.src){roomFilm.muted=false;roomFilm.volume=0}roomFilm.play().catch(()=>{});
  }else{music.pause();fbStop();soundOn=false;roomFilm.muted=true;if(byUser)userOff=true}
  $('sound').setAttribute('aria-pressed',String(soundOn));
  $('sound').title=soundOn?'Выключить музыку':'Включить музыку';$('sound').setAttribute('aria-label',$('sound').title);
