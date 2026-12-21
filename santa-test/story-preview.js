@@ -606,17 +606,19 @@ async function drawStory(){
  try{await Promise.all([document.fonts.load('400 60px "Playfair Display"'),document.fonts.load('italic 400 60px "Playfair Display"'),document.fonts.load('400 30px Manrope')])}catch{}
  const c=storyCard.getContext('2d'),W=1080,H=1920,t=game.current;
  c.fillStyle='#2b050e';c.fillRect(0,0,W,H);
- const bg=await loadImg('img/bg-branches.webp');
- if(bg){const s=H/bg.height;const w=bg.width*s;c.drawImage(bg,(W-w)/2,0,w,H)}
- const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c030a00');g.addColorStop(.45,'#1c030a66');g.addColorStop(1,'#12020acc');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const bg=await loadImg('img/bg-presents-m.webp');
+ if(bg){const sh=bg.height*.91,sc=H/sh,w=bg.width*sc;c.drawImage(bg,0,0,bg.width,sh,(W-w)/2,0,w,H)}
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c030a00');g.addColorStop(.3,'#1c030a22');g.addColorStop(1,'#12020a88');c.fillStyle=g;c.fillRect(0,0,W,H);
  c.textAlign='center';c.fillStyle='#fff0d9';c.shadowColor='#12000a';c.shadowBlur=16;
  c.font='500 84px "Playfair Display"';
- let y=wrapText(c,'Я загадала желание на 2027 год и получила подарок от Снегурочек!',W/2,520,880,92);
+ let y=wrapText(c,'Я загадала желание на 2027 год и получила подарок от\u00a0Снегурочек!',W/2,520,880,92);
  if(t){
   const env=await loadImg('img/env'+(t.slot+1)+'.webp');
-  if(env){c.save();c.translate(W/2,y+190);c.rotate(-.045);c.shadowBlur=36;c.shadowOffsetY=18;c.drawImage(env,-330,-165,660,330);c.restore()}
+  if(env){c.save();c.translate(W/2,y+190);c.rotate(-.045);c.shadowBlur=36;c.shadowOffsetY=18;c.drawImage(env,-330,-(330*env.height/env.width)/2,660,330*env.height/env.width);c.restore()}
   c.fillStyle='#fbe0ad';c.font='italic 500 64px "Playfair Display"';
   y=wrapText(c,GIFTS[t.gift-1].title,W/2,y+440,860,70);
+  {const G=GIFTS[t.gift-1],au=G.by||(G.pool?'Мари Краснова':'Екатерина Кияткина');
+   c.fillStyle='#e5c48f';c.font='400 44px "Manrope"';y=wrapText(c,(au.includes(' и ')?'Подарок от Снегурочек — ':'Подарок от Снегурочки — ')+au,W/2,y+30,900,56)}
  }else y+=140;
  c.fillStyle='#fff0d9';c.font='italic 400 70px "Playfair Display"';c.fillText('А ты уже загадал своё?',W/2,Math.max(y+70,1500));
  c.shadowBlur=0;c.fillStyle='#e5c48f';c.font='500 40px "Manrope"';c.fillText(treeURL.replace('https://',''),W/2,1810);
