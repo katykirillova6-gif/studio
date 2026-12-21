@@ -37,3 +37,9 @@ function kick(){vs().forEach(v=>{const sc=v.closest('main > section, main > div,
  d.addEventListener('focus',function(){if(y===null)y=scrollY;hold()});
  if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(document.activeElement===d){if(y===null)y=scrollY;hold()}});
 })();
+
+/* Высота экрана для фона сцены с бокалом: запоминаем, пока клавиатура не открыта, чтобы видео не поднималось вместе с ней */
+(function(){
+ var set=function(){var a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&document.documentElement.style.getPropertyValue('--wh'))return;document.documentElement.style.setProperty('--wh',Math.max(innerHeight,document.documentElement.clientHeight)+'px')};
+ set();addEventListener('resize',set);addEventListener('orientationchange',function(){setTimeout(set,300)});
+})();
