@@ -1163,3 +1163,13 @@ dialog .close:before,dialog .close:after{display:none!important}
 @media(min-aspect-ratio:11/10) and (max-height:960px){#letters{scale:.9;transform-origin:50% 0;margin-bottom:-6svh}}
 @media(min-aspect-ratio:11/10) and (max-height:780px){#letters{scale:.8;margin-bottom:-12svh}}
 @media(min-aspect-ratio:11/10) and (min-height:961px){#letters{scale:.92;transform-origin:50% 0;margin-bottom:-4svh}}
+/* крестик остаётся на месте при прокрутке окна */
+dialog .close,dialog .close.round{position:sticky!important;top:12px!important;right:auto!important;float:none!important;margin:12px 12px -42px auto!important;z-index:5}
+/* описание подарка мельче */
+#present p:not(.greeting):not(.price):not(.by):not(.condition){font-size:.88rem!important;line-height:1.5!important}
+@media(max-aspect-ratio:11/10){#present p:not(.greeting):not(.price):not(.by):not(.condition){font-size:clamp(.8rem,3.5vw,.9rem)!important}}
+dialog .close,dialog .close.round{top:-48px!important}
+dialog .close,dialog .close.round{margin-top:-46px!important;top:-46px!important}
+@media(min-aspect-ratio:11/10){dialog .close,dialog .close.round{margin-top:-38px!important;top:-38px!important}}
+dialog .close,dialog .close.round{margin-right:-10px!important}
+@media(min-aspect-ratio:11/10){dialog .close,dialog .close.round{margin-right:-42px!important}}
