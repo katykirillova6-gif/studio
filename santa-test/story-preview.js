@@ -711,7 +711,7 @@ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(treeURL)
   ['.cast picture',0,'fade'],['.cast-copy h2',.15],['.cast-copy .lead',.55],['.cast > .hint',.2],['#people button',.2,'step'],
   ['#note h2',.1],['#note label',.55],['#note .stationery',.8],['#send',1.1],['#private',1.35],
   ['#final h2',.1],['#final p',.7],['#final .btn',1.1],
-  ['#presents h2',.1],['#guide',.5],['#letters .env',.9,'step'],
+  ['#presents h2',.1],['#guide',.5],['#guide2',.7],['#letters .env',.9,'step'],
   ['#finale .fin-copy h2',.2],['#finale .fin-copy p:not(.sign)',.9],['#finale .fin-copy .sign',1.6],
   ['#share .fin-copy h2',.2],['#share .share-lead',.8],['#share .fin-actions .btn',1.3,'step']
  ];

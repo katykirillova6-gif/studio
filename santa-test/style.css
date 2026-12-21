@@ -1117,11 +1117,10 @@ video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit
 .filming .stationery{z-index:5}
 }
 
-/* компьютер: под видео с бокалом лежит размытая копия фона, чтобы ёлка, свеча и подарок из фона не дублировались рядом с видео */
+/* компьютер: видео с бокалом непрозрачное по всей площади, мягкий край только слева, сверху и снизу узкий, без размытия и без просвечивания фона */
 @media(min-aspect-ratio:11/10){
-#table .bgb{position:absolute;inset:-40px;background:url(img/velvet-table.webp) center/cover no-repeat;filter:blur(28px) brightness(.9) saturate(1.05);-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--wl,30%) + 20px),#000 calc(var(--wl,30%) + 150px));mask-image:linear-gradient(90deg,transparent calc(var(--wl,30%) + 20px),#000 calc(var(--wl,30%) + 150px));pointer-events:none}
+#wishFilm,#wishIdle{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px),linear-gradient(transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px),linear-gradient(transparent,#000 48px,#000 calc(100% - 48px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 }
-@media(max-aspect-ratio:11/10){#table .bgb{display:none}}
 .filming .stationery{transform-origin:50% 50%!important}
 
 /* телефон: новое фото Снегурочек, имена на меховых воротниках под подбородком */
@@ -1146,3 +1145,21 @@ dialog::-webkit-scrollbar-thumb{background:#b08650aa;border-radius:3px}
 dialog .close,dialog .close.round{width:30px!important;height:30px!important;top:14px!important;right:14px!important;border:0!important;outline:0!important;border-radius:50%!important;background:linear-gradient(145deg,#e8c27e,#c4954f)!important;color:#4d171e!important;box-shadow:none!important;display:grid;place-items:center;padding:0}
 dialog .close svg{width:13px!important;height:13px!important}
 dialog .close:before,dialog .close:after{display:none!important}
+
+#presents #guide2{font-size:clamp(.74rem,3.2vw,.9rem)!important;line-height:1.4!important;margin:.6svh auto 0!important;max-width:min(88vw,460px)!important;opacity:.8}
+@media(min-aspect-ratio:11/10){#presents #guide2{font-size:clamp(.9rem,min(1.05vw,1.9svh),1.15rem)!important;max-width:min(34em,60vw)!important}}
+
+@media(min-aspect-ratio:11/10){#presents #guide2{max-width:min(50em,72vw)!important;margin-top:.4svh!important}}
+@media(max-aspect-ratio:11/10) and (max-height:780px){
+#presents{padding-top:calc(20vw + 2svh)!important}
+#letters{scale:.9;transform-origin:50% 0;margin-bottom:-8svh}
+#presents #guide2{font-size:.72rem!important;line-height:1.3!important}
+}
+@media(max-aspect-ratio:11/10) and (max-height:700px){
+#letters{scale:.8;margin-bottom:-14svh}
+#presents h2{font-size:clamp(1.3rem,6.2vw,1.8rem)!important}
+}
+@media(min-aspect-ratio:11/10){#presents #guide2{font-size:clamp(.85rem,min(.95vw,1.7svh),1.05rem)!important;max-width:min(60em,80vw)!important;line-height:1.3!important}}
+@media(min-aspect-ratio:11/10) and (max-height:960px){#letters{scale:.9;transform-origin:50% 0;margin-bottom:-6svh}}
+@media(min-aspect-ratio:11/10) and (max-height:780px){#letters{scale:.8;margin-bottom:-12svh}}
+@media(min-aspect-ratio:11/10) and (min-height:961px){#letters{scale:.92;transform-origin:50% 0;margin-bottom:-4svh}}
