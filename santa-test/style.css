@@ -1173,3 +1173,4 @@ dialog .close,dialog .close.round{margin-top:-46px!important;top:-46px!important
 @media(min-aspect-ratio:11/10){dialog .close,dialog .close.round{margin-top:-38px!important;top:-38px!important}}
 dialog .close,dialog .close.round{margin-right:-10px!important}
 @media(min-aspect-ratio:11/10){dialog .close,dialog .close.round{margin-right:-42px!important}}
+#storyHint{font-size:.82rem!important;line-height:1.45!important;margin:10px auto 0!important;max-width:30em;color:#6c4a3b}
