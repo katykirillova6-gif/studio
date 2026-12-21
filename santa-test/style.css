@@ -1123,3 +1123,13 @@ video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit
 }
 @media(max-aspect-ratio:11/10){#table .bgb{display:none}}
 .filming .stationery{transform-origin:50% 50%!important}
+
+/* телефон: новое фото Снегурочек, имена на меховых воротниках под подбородком */
+@media(max-aspect-ratio:11/10){
+.welcome #people button:nth-child(1){--bx:calc(50% - var(--pw)*.31)!important}
+.welcome #people button:nth-child(3){--bx:calc(50% + var(--pw)*.29)!important}
+.welcome #people button:nth-child(-n+3){--by:calc(var(--pt) + var(--ph)*.31)!important}
+.welcome #people button:nth-child(4){--bx:calc(50% - var(--pw)*.18)!important}
+.welcome #people button:nth-child(5){--bx:calc(50% + var(--pw)*.18)!important}
+.welcome #people button:nth-child(4),.welcome #people button:nth-child(5){--by:calc(var(--pt) + var(--ph)*.635)!important}
+}
