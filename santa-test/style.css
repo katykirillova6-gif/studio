@@ -1116,3 +1116,9 @@ video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit
 #wishFilm,#wishIdle{top:auto!important;bottom:-7svh!important;height:86%!important;object-fit:cover!important;object-position:50% 100%!important}
 .filming .stationery{z-index:5}
 }
+
+/* компьютер: под видео с бокалом лежит размытая копия фона, чтобы ёлка, свеча и подарок из фона не дублировались рядом с видео */
+@media(min-aspect-ratio:11/10){
+#table .bgb{position:absolute;inset:-40px;background:url(img/velvet-table.webp) center/cover no-repeat;filter:blur(28px) brightness(.9) saturate(1.05);-webkit-mask-image:linear-gradient(90deg,transparent calc(var(--wl,30%) + 20px),#000 calc(var(--wl,30%) + 150px));mask-image:linear-gradient(90deg,transparent calc(var(--wl,30%) + 20px),#000 calc(var(--wl,30%) + 150px));pointer-events:none}
+}
+@media(max-aspect-ratio:11/10){#table .bgb{display:none}}

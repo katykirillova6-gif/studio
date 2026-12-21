@@ -127,7 +127,7 @@ for(let i=0;i<40;i++){
 for(const [x,y,size] of [[50,26.8,24],[25,32,14],[34,58,18],[64,58.4,22],[74.8,34.4,15],[50,64.5,14]]){
  lock.insertAdjacentHTML('beforeend','<svg class="glint" style="left:'+x+'%;top:'+y+'%;width:'+size+'px;animation-delay:-'+Math.random()*5+'s" viewBox="0 0 24 24"><use href="#spark"/></svg>');
 }
-const music=$('melody');music.volume=.32;
+let music=$('melody');music.volume=.32;
 $('sound').onclick=async()=>{
  if(!music.paused)music.pause();else try{await music.play()}catch{}
  $('sound').setAttribute('aria-pressed',String(!music.paused));
@@ -263,8 +263,8 @@ function renderGift(){
  show(`<div class="trim lbl">Пожелание от Снегурочки</div><p class="greeting">${ENV[t.slot].msg}</p>
  <div class="trim lbl">Твой подарок</div><h2 id="giftName">${g.title}</h2>
  <p>${g.desc}</p>
- ${g.price?'<p class="price"><s>'+g.price[0]+'</s><b>'+g.price[1]+'</b></p>':''}
- ${(draw||g.until)?'<p class="condition">':''}${draw?(g.id===5?'Разыгрываем 5 диагностик по 15 000 ₽.':'Разыгрываем одну услугу стоимостью '+g.worth+'.')+' Участие нужно подтвердить в боте.':(g.until||'')}${(draw||g.until)?'</p>':''}
+ ${(g.price||g.worth)?'<p class="price"><s>'+(g.price?g.price[0]:g.worth)+'</s><b>'+(g.price?g.price[1]:'0 ₽')+'</b></p>':''}
+ ${(draw||g.until)?'<p class="condition">':''}${draw?(g.id===5?'Разыгрываем 5 диагностик.':'Разыгрываем одну услугу.')+' Участие нужно подтвердить в боте.':(g.until||'')}${(draw||g.until)?'</p>':''}
  ${done?'<p><b>'+(draw?'Участие подтверждено':'Подарок получен')+'</b></p>':''}
  ${byLine(author)}
  <div class="actions"><a class="primary" href="${link}" target="_blank" rel="noopener noreferrer">${action}</a>
@@ -278,7 +278,7 @@ function sparks(host,x,y){if(reduce())return;for(let k=0;k<12;k++){const s=docum
 /* шорох бумаги: синтезируется в браузере, играет только при включённой музыке */
 let rcx=null,rnb=null;
 function rustle(kind){try{
- const m=$('melody');if(!m||m.paused)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ const m=(typeof music!=='undefined')?music:$('melody');if(!m||(m.paused&&!(typeof fbA!=='undefined'&&fbA.src)))return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  if(!rcx)rcx=new AC();if(rcx.state==='suspended')rcx.resume();
  if(!rnb){rnb=rcx.createBuffer(1,rcx.sampleRate*1.2,rcx.sampleRate);const d=rnb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const dur=kind==='open'?.55:kind==='card'?.7:.45,peak=kind==='open'?.16:.11,t0=rcx.currentTime+.01;
@@ -562,6 +562,8 @@ async function fbPlay(){
 function fbStop(){try{fbA.src&&fbA.src.stop()}catch(e){}fbA.src=null;fbA.gain=null}
 async function setSound(on,byUser){if(on){$('sound').classList.remove('pulse');$('sndh').classList.remove('on')}
  if(on){
+  // как на основной странице: звук создаётся новым объектом прямо в момент нажатия
+  if(!music.__fresh){const m=new Audio('audio/ambient.mp3');m.loop=true;m.preload='auto';m.volume=music.volume;m.__fresh=true;try{music.pause()}catch(e){}music=m}
   // сначала обычный <audio>; если телефон его не запустил за 1,5 с, играем через Web Audio (не зависит от потоковой отдачи файла)
   let ok=false,err='';
   const AC=window.AudioContext||window.webkitAudioContext;
