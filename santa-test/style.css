@@ -1177,3 +1177,8 @@ dialog .close,dialog .close.round{margin-right:-10px!important}
 #present .glink{margin:6px auto 0!important;font-size:.84rem!important}
 #present .glink a{color:#7a2a38;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 dialog .primary.ghost{padding:0 calc(var(--bh)*.98) 0 calc(var(--bh)*.34)!important;white-space:nowrap}
+
+/* окно подарка: сверху только крестик, предсказание начинается под ним */
+#present .close+div{padding-top:54px!important}
+/* два автора: кружки рядом, чуть ближе друг к другу */
+#present .by .ava+.ava{margin-left:-6px}

@@ -253,7 +253,8 @@ function passDialog(t){
  };
 }
 const AVA={'Дарья Шугай':'daria','Мари Краснова':'mari','Екатерина Кияткина':'ekaterina','Ольга Злаказова':'olga','Анна Солнечная':'anna'};
-const byLine=name=>`<p class="by">${AVA[name]?'<img class="ava" src="img/av-'+AVA[name]+'.webp" alt="" width="56" height="56">':''}<span>${name}</span></p>`;
+const AVA2={'Ольга и Анна':['olga','anna']};
+const byLine=name=>`<p class="by">${AVA2[name]?AVA2[name].map(k=>'<img class="ava" src="img/av-'+k+'.webp" alt="" width="56" height="56">').join(''):AVA[name]?'<img class="ava" src="img/av-'+AVA[name]+'.webp" alt="" width="56" height="56">':''}<span>${name}</span></p>`;
 const predFor=t=>{let h=0;for(const ch of String(t.id||t.slot))h=(h*31+ch.charCodeAt(0))>>>0;return PRED[h%PRED.length]};
 function renderGift(){
  const t=game.current;if(!t){$('present').close();return}
