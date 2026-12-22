@@ -1188,3 +1188,5 @@ dialog .primary.ghost{padding:0 calc(var(--bh)*.98) 0 calc(var(--bh)*.34)!import
 dialog{overflow-x:hidden!important}
 #story .close,#story .close.round{margin-top:-34px!important;top:-34px!important}
 @media(min-aspect-ratio:11/10){#story .close,#story .close.round{margin-right:-10px!important}}
+/* подпись под открыткой: ровно по строкам и отступ до кнопки */
+#story #storyHint{text-wrap:balance;margin-bottom:22px!important}
