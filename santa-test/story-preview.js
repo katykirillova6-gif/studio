@@ -337,13 +337,14 @@ async function boot(){
   if(transfer){
    await go($('presents'),$('giftTitle'));
    const item=await request('inspect',{transfer});
-   if(item.accepted){history.replaceState(null,'','/');renderGift();return}
+   if(item.accepted){history.replaceState(null,'',location.pathname+location.search);renderGift();return}
    const g=GIFTS[item.gift-1];
    show(`<div class="trim">Подарок от друга</div><h2 id="giftName">${g.title}</h2><p>${g.desc}</p>
+   ${byLine(g.by||(g.pool?'Мари Краснова':'Екатерина Кияткина'))}
    <div class="actions"><button class="primary" id="accept">Принять подарок</button></div>`);
    $('accept').onclick=async ev=>{
     ev.target.disabled=true;
-    try{game=await request('accept',{transfer});history.replaceState(null,'','/');sync();renderGift()}
+    try{game=await request('accept',{transfer});history.replaceState(null,'',location.pathname+location.search);sync();renderGift()}
     catch(e){failed(e,$('notice'));ev.target.disabled=false}
    }
   }
