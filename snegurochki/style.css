@@ -1194,3 +1194,7 @@ dialog{overflow-x:hidden!important}
 @media(min-width:900px){#letters{grid-template-columns:repeat(3,1fr)!important;gap:clamp(10px,2svh,24px) 3%!important;max-width:min(78%,760px);margin-inline:auto}
  .env:nth-child(n){rotate:0deg}.env:nth-child(3n+1){rotate:-3deg}.env:nth-child(3n+2){rotate:1.8deg}.env:nth-child(3n){rotate:3deg}}
 @media(min-width:900px) and (min-aspect-ratio:1/1){#letters .env:nth-child(n){order:0!important}}
+
+/* мобильная версия: кнопка «Загадать желание» чуть ниже плашки */
+@media(max-aspect-ratio:11/10){#note .stationery{margin-bottom:.8svh!important}}
+@media(max-aspect-ratio:11/10) and (max-height:760px){#note .stationery{margin-bottom:-3.4svh!important}}
