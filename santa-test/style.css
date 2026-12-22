@@ -1174,3 +1174,6 @@ dialog .close,dialog .close.round{margin-top:-46px!important;top:-46px!important
 dialog .close,dialog .close.round{margin-right:-10px!important}
 @media(min-aspect-ratio:11/10){dialog .close,dialog .close.round{margin-right:-42px!important}}
 #storyHint{font-size:.82rem!important;line-height:1.45!important;margin:10px auto 0!important;max-width:30em;color:#6c4a3b}
+#present .glink{margin:6px auto 0!important;font-size:.84rem!important}
+#present .glink a{color:#7a2a38;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+dialog .primary.ghost{padding:0 calc(var(--bh)*.98) 0 calc(var(--bh)*.34)!important;white-space:nowrap}

@@ -266,6 +266,7 @@ function renderGift(){
  <p>${g.desc}</p>
  ${(g.price||g.worth)?'<p class="price"><s>'+(g.price?g.price[0]:g.worth)+'</s><b>'+(g.price?g.price[1]:'0 ₽')+'</b></p>':''}
  ${g.until?'<p class="condition">'+g.until+'</p>':''}
+ ${g.link?'<p class="glink"><a href="'+g.link.href+'" target="_blank" rel="noopener noreferrer">'+g.link.text+'</a></p>':''}
  ${done?'<p><b>Подарок получен</b></p>':''}
  ${byLine(author)}
  <div class="actions"><a class="primary" href="${link}" target="_blank" rel="noopener noreferrer">${action}</a>
