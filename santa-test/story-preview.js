@@ -615,14 +615,14 @@ async function drawStory(){
  let y=wrapText(c,'Я загадала желание на 2027 год и получила подарок от\u00a0Снегурочек!',W/2,520,880,92);
  if(t){
   const env=await loadImg('img/env'+(t.slot+1)+'.webp');
-  if(env){c.save();c.translate(W/2,y+190);c.rotate(-.045);c.shadowBlur=36;c.shadowOffsetY=18;c.drawImage(env,-330,-(330*env.height/env.width)/2,660,330*env.height/env.width);c.restore()}
+  if(env){c.save();c.translate(W/2,y+170);c.rotate(-.045);c.shadowBlur=36;c.shadowOffsetY=18;c.drawImage(env,-300,-(300*env.height/env.width)/2,600,300*env.height/env.width);c.restore()}
   c.fillStyle='#fbe0ad';c.font='italic 500 64px "Playfair Display"';
-  y=wrapText(c,GIFTS[t.gift-1].title,W/2,y+440,860,70);
+  y=wrapText(c,GIFTS[t.gift-1].title,W/2,y+410,880,70);
   {const G=GIFTS[t.gift-1],au=G.by||(G.pool?'Мари Краснова':'Екатерина Кияткина');
-   c.fillStyle='#e5c48f';c.font='400 44px "Manrope"';y=wrapText(c,(au.includes(' и ')?'Подарок от Снегурочек — ':'Подарок от Снегурочки — ')+au,W/2,y+30,900,56)}
+   c.fillStyle='#e5c48f';c.font='400 40px "Manrope"';y=wrapText(c,(au.includes(' и ')?'Подарок от Снегурочек — ':'Подарок от Снегурочки — ')+au,W/2,y+30,980,52)}
  }else y+=140;
- c.fillStyle='#fff0d9';c.font='italic 400 70px "Playfair Display"';c.fillText('А ты уже загадала своё?',W/2,Math.max(y+70,1500));
- c.shadowBlur=0;c.fillStyle='#e5c48f';c.font='500 40px "Manrope"';c.fillText(treeURL.replace('https://',''),W/2,1810);
+ c.fillStyle='#fff0d9';c.font='italic 400 58px "Playfair Display"';wrapText(c,'Ты тоже можешь загадать желание и открыть свой конверт с подарком',W/2,Math.max(y+60,1440),900,70);
+ c.shadowBlur=0;c.fillStyle='#e5c48f';c.font='500 40px "Manrope"';c.fillText(treeURL.replace('https://',''),W/2,1860);
 }
 $('storyBtn').onclick=async()=>{$('storyNote').textContent='';await drawStory();$('story').showModal()};
 $('saveStory').onclick=()=>storyCard.toBlob(async blob=>{
