@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<title>Ёлка желаний 2027 · Подарки от Снегурочек</title>
+<meta name="theme-color" content="#26050d">
+<meta name="description" content="Загадай желание на 2027-й и открой подарок под ёлкой.">
+<link rel="canonical" href="https://studio.esagensy.ru/snegurochki/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ёлка желаний 2027 · Подарки от Снегурочек">
+<meta property="og:description" content="Загадай желание на 2027-й и открой подарок под ёлкой.">
+<meta property="og:url" content="https://studio.esagensy.ru/snegurochki/">
+<meta property="og:image" content="https://studio.esagensy.ru/snegurochki/img/og.jpg">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preload" href="fonts/GreatVibes-cyr.woff2" as="font" type="font/woff2" crossorigin>
+
+<link rel="preload" href="img/door-m-cut.webp" as="image" media="(max-aspect-ratio:11/10)">
+<link rel="preload" href="img/room-poster.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="archive.js"></script><script defer src="preview.js"></script><script defer src="story-preview.js"></script><script defer src="nobreak.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<path id="spark" fill="currentColor" d="M12 0C11 9 10 11 2 12c8 1 9 3 10 12 1-9 2-11 10-12C14 11 13 9 12 0Z"/>
+<g id="snow-arm" stroke="currentColor" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12V1m-3 3 3 3 3-3M10 1.8l2 2 2-2"/></g>
+<g id="flake"><use href="#snow-arm" transform="rotate(0 12 12)"/><use href="#snow-arm" transform="rotate(60 12 12)"/><use href="#snow-arm" transform="rotate(120 12 12)"/><use href="#snow-arm" transform="rotate(180 12 12)"/><use href="#snow-arm" transform="rotate(240 12 12)"/><use href="#snow-arm" transform="rotate(300 12 12)"/></g>
+<g id="key" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(42 16 16)">
+<path d="M13.8 12.5C9 14 7 7 11.6 6a4.5 4.5 0 0 1 8.8 0C25 7 23 14 18.2 12.5L16 15Z"/>
+<circle cx="16" cy="8" r="1.65"/><path d="M16 15v15m0-7h4v2h-4m0 2h5v2h-5m-2-12h4"/>
+</g>
+<symbol id="star" viewBox="-10 -10 20 20"><path d="M0-10 1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z" fill="currentColor"/></symbol>
+<g id="cross" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m5 5 14 14m0-14L5 19"/></g>
+</defs></svg>
+<audio id="melody" src="audio/ambient.mp3" preload="none" loop></audio>
+<div class="sndh" id="sndh" aria-hidden="true">Включите звук для полной атмосферы волшебства</div>
+<button class="round" id="sound" aria-label="Включить музыку" title="Включить музыку" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.45" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<main>
+<section id="journey" aria-label="Дверь в комнату Санты">
+<div id="stage">
+<div id="scene" aria-hidden="true"><img id="door" src="img/door-cut.webp" alt="" decoding="async"><img id="doorM" src="img/door-m-cut.webp" alt="" decoding="async"><div id="lock"></div></div>
+<div id="salon" aria-hidden="true"><video id="roomFilm" poster="img/room-poster.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video></div>
+<script>(function(v){var m=matchMedia("(max-aspect-ratio:11/10)").matches;v.poster=m?"img/room-m-poster.webp":"img/room-poster.webp";v.src=m?"img/room-m.mp4":"img/room2.mp4"})(document.getElementById("roomFilm"))</script>
+<div id="intro">
+<h1 class="story-h">Что спрятано за этой дверью?</h1>
+<button id="hole" aria-label="Заглянуть внутрь"></button>
+<div class="entry"><p>Смотри, на ёлке уже зажглись огоньки, а под ней тебя ждёт подарок…</p>
+<div class="choices"><button class="btn btn-pill" id="enter">Заглянуть внутрь<svg class="ico" viewBox="0 0 24 24"><use href="#spark"/></svg></button></div></div>
+</div>
+<div id="hello"><h2>Добро пожаловать<br>к нашей <em>Ёлке желаний</em></h2>
+<p>Здесь можно загадать желание и найти под ёлочкой подарок от нас.</p>
+<span class="cue" aria-hidden="true"></span></div>
+</div></section>
+<section class="welcome sc" id="welcome">
+<div class="cast">
+<div class="room" aria-hidden="true"></div>
+<img class="girls" src="img/girls.webp" alt="Пять Снегурочек с подарками">
+<picture><source media="(max-aspect-ratio: 1/1)" srcset="img/maidens2-mobile.webp"><img src="img/maidens2.webp" alt="Пять Снегурочек с подарками и конвертом"></picture>
+<div class="cast-copy"><h2>Сегодня подарки дарят <em>Снегурочки</em></h2>
+<p class="lead">В предновогодней суете мы часто думаем, чем порадовать других. А сегодня нам хочется порадовать тебя.</p>
+</div>
+<div id="people" role="group" aria-label="Снегурочки"></div>
+<p class="hint">Нажми на имя, чтобы познакомиться с каждой из нас поближе.</p>
+</div>
+</section>
+<section id="wish" class="sc" aria-label="Новогоднее желание">
+<div id="table"><video id="wishIdle" poster="img/wish-poster.webp" autoplay muted playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5-page" x5-video-player-fullscreen="false" x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" loop preload="auto" aria-hidden="true" disablepictureinpicture></video>
+<video id="wishFilm" poster="img/wish-poster.webp" autoplay muted playsinline webkit-playsinline="true" x5-playsinline="true" x5-video-player-type="h5-page" x5-video-player-fullscreen="false" x-webkit-airplay="deny" controlslist="nodownload nofullscreen noremoteplayback" preload="auto" aria-hidden="true" disablepictureinpicture></video></div>
+<script>(function(){var m=matchMedia("(max-aspect-ratio:11/10)").matches,i=document.getElementById("wishIdle"),f=document.getElementById("wishFilm");i.poster=f.poster=m?"img/wish-poster-m.webp":"img/wish-poster.webp";i.src=m?"img/wish-idle-m.mp4":"img/wish-idle.mp4";f.src=m?"img/wish-m.mp4":"img/wish.mp4"})()</script>
+<form id="note" autocomplete="off">
+<h2>Если бы сейчас<br>пробили <em>куранты…</em></h2>
+<label for="dream">Какое желание ты бы загадала?</label>
+<div class="stationery"><button type="button" aria-label="Взять ручку" id="pen"><svg class="ico" viewBox="0 0 24 24"><use href="#spark"/></svg></button>
+<textarea id="dream" maxlength="160" placeholder="В 2027 году я мечтаю…" spellcheck="false" required></textarea></div>
+<button type="submit" class="btn btn-frame" id="send">Загадать желание</button>
+<small id="private">Не пиши в желании личные данные. Мы никуда его не отправляем, только сохраняем для исследования.</small>
+<span role="alert" id="error"></span></form>
+<canvas id="magic" aria-hidden="true"></canvas>
+<div class="final copy" id="final" hidden>
+<h2 tabindex="-1" id="cheers">Твоё желание<br>отправлено<br>во <em>Вселенную!</em></h2>
+<p>Пусть всё сбудется, а первое маленькое чудо уже ждёт тебя под ёлочкой.</p>
+<button class="btn btn-paper" id="back">Заглянуть под ёлочку</button>
+</div>
+</section>
+<section id="presents" class="sc" aria-labelledby="giftTitle">
+<div class="copy">
+<h2 id="giftTitle">Среди этих писем есть одно <em>для тебя</em></h2>
+<p id="guide"></p>
+<p id="guide2">Если дважды выпадет подарок от одной и той же Снегурочки, возможно, это знак. И это именно то, что тебе нужно в наступающем году.</p>
+</div>
+<div class="tree"><div id="letters" role="group" aria-label="Конверты"></div></div>
+<div class="after"><button id="mine" class="btn btn-paper" hidden>Мой подарок</button>
+<div id="passes"></div><small id="feedback" role="status"></small></div>
+</section>
+<section id="finale" class="sc" aria-label="Финал">
+<div class="bgv"><video id="houseFilm" poster="img/house-poster.webp" autoplay muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"></video></div>
+<div class="fin-copy">
+<h2>Загадывай. Мечтай. <em>Верь.</em></h2>
+<p>И пусть однажды ты улыбнёшься и поймёшь, что то самое желание сбылось!</p>
+<p class="sign">С верой в чудеса,<br>твои Снегурочки.</p>
+</div>
+</section>
+<section id="share" class="sc" aria-label="Поделиться">
+<div class="bgv"><video id="houseFilm2" poster="img/house-poster.webp" autoplay muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"></video></div>
+<div class="fin-copy">
+<h2>Поделись этим <em>проектом</em> с друзьями</h2>
+<p class="share-lead">Расскажи о своём подарке в сторис или отправь им ссылку на эту волшебную Ёлку желаний.</p>
+<div class="fin-actions"><button class="btn btn-frame" id="storyBtn">Поделиться в сторис</button><button class="btn btn-paper" id="shareMagic">Отправить друзьям</button></div>
+</div>
+</section>
+</main>
+<footer><nav><button data-doc="terms">Условия акции</button><button data-doc="policy">Политика конфиденциальности</button></nav>
+<p class="req"><span>ИП Кияткина Екатерина Сергеевна</span><span>ОГРНИП 325180000075884</span><span>ИНН 182810780645</span><a href="mailto:katya.kirillova.s@mail.ru">katya.kirillova.s@mail.ru</a></p></footer>
+<dialog id="person" aria-labelledby="name">
+<button class="round close" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24"><use href="#cross"/></svg></button>
+<div class="trim"><svg viewBox="0 0 24 24"><use href="#flake"/></svg></div>
+<h2 id="name"></h2>
+<strong id="role"></strong><p id="bio"></p>
+<a class="primary" id="social" hidden target="_blank" rel="noopener noreferrer">Instagram</a>
+</dialog>
+<dialog id="present" aria-labelledby="giftName">
+<button class="round close" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24"><use href="#cross"/></svg></button>
+<div id="message"></div><div id="notice" role="status"></div>
+</dialog>
+<dialog id="paperwork" aria-labelledby="docTitle">
+<button class="round close" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24"><use href="#cross"/></svg></button>
+<h2 id="docTitle"></h2><div id="termsBody"></div>
+</dialog>
+<dialog id="invite" aria-labelledby="shareTitle">
+<button class="round close" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24"><use href="#cross"/></svg></button>
+<h2 id="shareTitle">Поделиться волшебством</h2>
+<p id="invitation">Смотри, какую новогоднюю комнату я нашла. Тут можно загадать желание на 2027-й и открыть подарок под ёлкой. Я уже загадала. Давай со мной!</p><p id="sharedURL"></p>
+<a class="primary" id="tgShare" href="#" target="_blank" rel="noopener noreferrer">Отправить в Telegram</a>
+<button class="link" id="copyMagic">Скопировать текст и ссылку</button>
+<small id="copyResult" role="status"></small>
+</dialog>
+<dialog id="story" aria-labelledby="storyTitle">
+<button class="round close" aria-label="Закрыть" autofocus><svg class="ico" viewBox="0 0 24 24"><use href="#cross"/></svg></button>
+<h2 id="storyTitle">Открытка для сторис</h2>
+<canvas id="storyCard" width="1080" height="1920" aria-label="Открытка для сторис"></canvas>
+<p id="storyHint">Выложи эту открытку в сторис и добавь ссылку на сайт. Ссылку можно скопировать кнопкой ниже.</p>
+<div class="actions"><button class="primary" id="saveStory">Сохранить для сторис</button><button class="link" id="copyLink">Скопировать ссылку</button></div>
+<small id="storyNote" role="status"></small>
+</dialog>
+<div class="theater" id="theater" hidden><div class="bd"></div></div>
+<script>(function(){var m=matchMedia("(max-aspect-ratio:11/10)").matches;["houseFilm","houseFilm2"].forEach(function(i){var v=document.getElementById(i);if(!v)return;v.poster=m?"img/house-poster-m.webp":"img/house-poster.webp";v.src=m?"img/house-m.mp4":"img/house.mp4"})})()</script>
+</body></html>
