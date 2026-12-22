@@ -254,13 +254,14 @@ function passDialog(t){
 }
 const AVA={'Дарья Шугай':'daria','Мари Краснова':'mari','Екатерина Кияткина':'ekaterina','Ольга Злаказова':'olga','Анна Солнечная':'anna'};
 const byLine=name=>`<p class="by">${AVA[name]?'<img class="ava" src="img/av-'+AVA[name]+'.webp" alt="" width="56" height="56">':''}<span>${name}</span></p>`;
+const predFor=t=>{let h=0;for(const ch of String(t.id||t.slot))h=(h*31+ch.charCodeAt(0))>>>0;return PRED[h%PRED.length]};
 function renderGift(){
  const t=game.current;if(!t){$('present').close();return}
  const g=GIFTS[t.gift-1],draw=!!g.pool,done=t.status!=='open';
  const author=g.by||(draw?'Мари Краснова':'Екатерина Кияткина');
  const link='https://t.me/'+CFG.bot+'?start=gift'+t.gift+'_'+t.id;
  const action=done?'Мой подарок в Telegram':'Забрать подарок себе';
- show(`<div class="trim lbl">Пожелание от Снегурочки</div><p class="greeting">${ENV[t.slot].msg}</p>
+ show(`<div class="trim lbl">Предсказание от Снегурочки</div><p class="greeting">${predFor(t)}</p>
  <div class="trim lbl">Твой подарок</div><h2 id="giftName">${g.title}</h2>
  <p>${g.desc}</p>
  ${(g.price||g.worth)?'<p class="price"><s>'+(g.price?g.price[0]:g.worth)+'</s><b>'+(g.price?g.price[1]:'0 ₽')+'</b></p>':''}
@@ -611,7 +612,7 @@ async function drawStory(){
  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1c030a00');g.addColorStop(.3,'#1c030a22');g.addColorStop(1,'#12020a88');c.fillStyle=g;c.fillRect(0,0,W,H);
  c.textAlign='center';c.fillStyle='#fff0d9';c.shadowColor='#12000a';c.shadowBlur=16;
  c.font='500 84px "Playfair Display"';
- let y=wrapText(c,'Я загадал(а) желание на 2027 год и получил(а) подарок от\u00a0Снегурочек!',W/2,520,880,92);
+ let y=wrapText(c,'Я загадала желание на 2027 год и получила подарок от\u00a0Снегурочек!',W/2,520,880,92);
  if(t){
   const env=await loadImg('img/env'+(t.slot+1)+'.webp');
   if(env){c.save();c.translate(W/2,y+190);c.rotate(-.045);c.shadowBlur=36;c.shadowOffsetY=18;c.drawImage(env,-330,-(330*env.height/env.width)/2,660,330*env.height/env.width);c.restore()}
@@ -620,7 +621,7 @@ async function drawStory(){
   {const G=GIFTS[t.gift-1],au=G.by||(G.pool?'Мари Краснова':'Екатерина Кияткина');
    c.fillStyle='#e5c48f';c.font='400 44px "Manrope"';y=wrapText(c,(au.includes(' и ')?'Подарок от Снегурочек — ':'Подарок от Снегурочки — ')+au,W/2,y+30,900,56)}
  }else y+=140;
- c.fillStyle='#fff0d9';c.font='italic 400 70px "Playfair Display"';c.fillText('А ты уже загадал своё?',W/2,Math.max(y+70,1500));
+ c.fillStyle='#fff0d9';c.font='italic 400 70px "Playfair Display"';c.fillText('А ты уже загадала своё?',W/2,Math.max(y+70,1500));
  c.shadowBlur=0;c.fillStyle='#e5c48f';c.font='500 40px "Manrope"';c.fillText(treeURL.replace('https://',''),W/2,1810);
 }
 $('storyBtn').onclick=async()=>{$('storyNote').textContent='';await drawStory();$('story').showModal()};
