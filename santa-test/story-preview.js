@@ -381,6 +381,7 @@ note.onsubmit=async ev=>{
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
  try{
   await wait(260);
+  if(CFG.wishUrl)fetch(CFG.wishUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:crypto.randomUUID().slice(0,8),text:text.slice(0,1000)}),keepalive:true,signal:ctrl.signal}).catch(()=>{});
  }catch{}finally{clearTimeout(timeout)}
  send.textContent='Загадать желание';dream.blur();note.inert=true;$('pen').hidden=true;
  if(!reduce()&&(Math.abs(wish.getBoundingClientRect().top)>8||wish.style.opacity!=='1'||wish.style.getPropertyValue('--caption')!=='1')){await go(wish);await wait(460)}
