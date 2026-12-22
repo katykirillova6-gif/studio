@@ -179,9 +179,10 @@ $('copyMagic').onclick=async()=>{
 };
 let game={current:null,history:[],swaps:2},working=false;
 const giftLink=transfer=>treeURL+'#gift='+transfer;
-const errors={active:'Сначала передари свой текущий подарок, затем снова открой ссылку.',own:'Это твоя ссылка. Поделись ей с другом.',taken:'Этот подарок уже приняли.',invalidLink:'Ссылка на подарок недействительна.',used:'Этот конверт уже открывали.'};
+const errors={active:'Сначала передари свой текущий подарок, затем снова открой ссылку.',own:'Это твоя ссылка. Поделись ей с другом.',taken:'Этот подарок уже приняли.',invalidLink:'Ссылка на подарок недействительна.',used:'Этот конверт уже открывали.',claimed:'Ты уже забрала свой подарок.',empty:'Подарки для тебя закончились.',rate:'Слишком много запросов. Подожди минуту.'};
 async function request(action,extra={}){
- const response=await previewRequest('/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,action,...extra}),signal:AbortSignal.timeout(12000)});
+ const body=JSON.stringify({owner,action,...extra});
+ const response=CFG.api?await fetch(CFG.api+'/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(12000)}):await previewRequest('/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(12000)});
  const result=await response.json();
  if(!response.ok)throw new Error(errors[result.error]||'Попробуй ещё раз.');
  return result;
@@ -217,7 +218,7 @@ function sync(){
  });
  Array.from($('letters').children).forEach((el,i)=>{
   const chosen=t?.slot===i;
-  el.disabled=working||(t?(chosen||swaps<=0||history.some(x=>x.slot===i)):history.some(x=>x.slot===i));
+  el.disabled=working||(t?(t.status!=='open'||chosen||swaps<=0||history.some(x=>x.slot===i)):history.some(x=>x.slot===i));
   el.classList.toggle('chosen',chosen);
   el.setAttribute('aria-label','Конверт '+(i+1)+(chosen?', мой подарок':''));
  })
@@ -272,7 +273,7 @@ function renderGift(){
  ${byLine(author)}
  <div class="actions"><a class="primary" href="${link}" target="_blank" rel="noopener noreferrer">${action}</a>
  ${done?'':'<button class="primary ghost" id="pass">Порадовать близкого</button>'}</div>
- <small class="demo">Предпросмотр оформления: в рабочей версии кнопки ведут в Telegram-бот.</small>`);
+ ${CFG.api?'':'<small class="demo">Предпросмотр оформления: в рабочей версии кнопки ведут в Telegram-бот.</small>'}`);
  if($('pass'))$('pass').onclick=()=>passDialog(t);
 }
 $('mine').onclick=()=>openGift(game.current.slot);

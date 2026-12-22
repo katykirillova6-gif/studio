@@ -1190,3 +1190,7 @@ dialog{overflow-x:hidden!important}
 @media(min-aspect-ratio:11/10){#story .close,#story .close.round{margin-right:-10px!important}}
 /* подпись под открыткой: ровно по строкам и отступ до кнопки */
 #story #storyHint{text-wrap:balance;margin-bottom:22px!important}
+/* девять конвертов: три в ряд, шахматный порядок идёт сам */
+@media(min-width:900px){#letters{grid-template-columns:repeat(3,1fr)!important;gap:clamp(10px,2svh,24px) 3%!important;max-width:min(78%,760px);margin-inline:auto}
+ .env:nth-child(n){rotate:0deg}.env:nth-child(3n+1){rotate:-3deg}.env:nth-child(3n+2){rotate:1.8deg}.env:nth-child(3n){rotate:3deg}}
+@media(min-width:900px) and (min-aspect-ratio:1/1){#letters .env:nth-child(n){order:0!important}}
