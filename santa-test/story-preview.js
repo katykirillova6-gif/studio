@@ -153,7 +153,7 @@ $('back').onclick=()=>go($('presents'),$('giftTitle'));
 const deviceKey='elka-2027-device';
 let owner=crypto.randomUUID();
 try{owner=localStorage.getItem(deviceKey)||owner;localStorage.setItem(deviceKey,owner)}catch{}
-const treeURL='https://studio.esagensy.ru/santa/';
+const treeURL='https://studio.esagensy.ru/snegurochki/';
 const invitation=$('invitation').textContent;
 $('sharedURL').textContent=treeURL;
 $('tgShare').href='https://t.me/share/url?url='+encodeURIComponent(treeURL)+'&text='+encodeURIComponent(invitation);
