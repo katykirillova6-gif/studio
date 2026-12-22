@@ -607,28 +607,38 @@ function wrapText(c,text,x,y,maxW,lh){
  c.fillText(line,x,y);return y+lh;
 }
 async function drawStory(){
- try{await Promise.all([document.fonts.load('400 60px "Playfair Display"'),document.fonts.load('italic 400 60px "Playfair Display"'),document.fonts.load('400 30px Manrope')])}catch{}
+ try{await Promise.all([document.fonts.load('400 60px "Playfair Display"'),document.fonts.load('italic 400 60px "Playfair Display"'),document.fonts.load('400 30px Manrope'),document.fonts.load('italic 500 60px "Playfair Display"')])}catch{}
  const c=storyCard.getContext('2d'),W=1080,H=1920,t=game.current;
  c.fillStyle='#2b050e';c.fillRect(0,0,W,H);
  const bg=await loadImg('img/story-bg.webp');
  if(bg)c.drawImage(bg,0,0,W,H);
  c.textAlign='center';c.fillStyle='#fff0d9';c.shadowColor='#12000a';c.shadowBlur=16;
- c.font='500 70px "Playfair Display"';
- wrapText(c,'Я загадала желание на 2027 год и получила подарок от\u00a0Снегурочек!',W/2,330,760,80);
+ c.font='italic 500 70px "Playfair Display"';
+ ['Я загадала желание','на 2027 год и получила','подарок от\u00a0Снегурочек!'].forEach((l,k)=>c.fillText(l,W/2,330+k*80));
  c.shadowBlur=0;
  if(t){
   const G=GIFTS[t.gift-1],au=G.by||(G.pool?'Мари Краснова':'Екатерина Кияткина');
-  const cx=540,pw=600,top=700,bottom=1090;
+  const cx=540,pw=600,top=735,areaTop=795,areaBot=1030;
   c.fillStyle='#8a5a2b';c.font='500 28px "Manrope"';c.fillText('МОЙ ПОДАРОК',cx,top);
   let fs=58,lines;
   const fit=()=>{c.font='italic 500 '+fs+'px "Playfair Display"';const words=G.title.split(' ');lines=[];let l='';for(const w of words){const x=l?l+' '+w:w;if(c.measureText(x).width>pw&&l){lines.push(l);l=w}else l=x}lines.push(l)};
-  fit();while(fs>32&&lines.length*fs*1.18>bottom-top-130){fs-=2;fit()}
-  c.fillStyle='#59152a';let y=top+50+fs;
+  fit();while(fs>30&&lines.length*fs*1.18>areaBot-areaTop){fs-=2;fit()}
+  c.fillStyle='#59152a';let y=areaTop-10+fs;
   for(const l of lines){c.fillText(l,cx,y);y+=fs*1.18}
-  c.fillStyle='#8a5a2b';c.font='400 30px "Manrope"';
-  wrapText(c,(au.includes(' и ')?'Подарок от Снегурочек — ':'Подарок от Снегурочки — ')+au,cx,Math.min(y+24,bottom-6),pw,38);
+  /* кружки авторов и подпись */
+  const keys=au==='Ольга и Анна'?['olga','anna']:[AVA[au]].filter(Boolean);
+  const imgs=await Promise.all(keys.map(k=>loadImg('img/av-'+k+'.webp')));
+  const D=70,gap=10,avW=imgs.length?imgs.length*D+(imgs.length-1)*gap:0;
+  c.font='400 30px "Manrope"';
+  const l1=au.includes(' и ')?'Подарок от Снегурочек —':'Подарок от Снегурочки —';
+  const tw=Math.max(c.measureText(l1).width,c.measureText(au).width);
+  const total=avW+(avW?20:0)+tw,x0=cx-total/2,cy=1085;
+  imgs.forEach((im,k)=>{if(!im)return;const ax=x0+k*(D+gap)+D/2;c.save();c.beginPath();c.arc(ax,cy,D/2,0,Math.PI*2);c.clip();c.drawImage(im,ax-D/2,cy-D/2,D,D);c.restore();c.beginPath();c.arc(ax,cy,D/2,0,Math.PI*2);c.strokeStyle='#aa7645';c.lineWidth=3;c.stroke()});
+  c.fillStyle='#8a5a2b';c.textAlign='left';
+  const tx=x0+avW+(avW?20:0);c.fillText(l1,tx,cy-4);c.fillText(au,tx,cy+34);
+  c.textAlign='center';
  }
- c.shadowColor='#12000a';c.shadowBlur=14;c.fillStyle='#fff0d9';c.font='italic 400 60px "Playfair Display"';wrapText(c,'Ты тоже можешь загадать желание и открыть свой конверт с подарком',W/2,1640,900,72);
+ c.shadowColor='#12000a';c.shadowBlur=14;c.fillStyle='#fff0d9';c.font='400 52px "Manrope"';wrapText(c,'Ты тоже можешь загадать желание и открыть свой конверт с подарком',W/2,1640,900,70);
  c.shadowBlur=0;c.fillStyle='#e5c48f';c.font='500 40px "Manrope"';c.fillText(treeURL.replace('https://',''),W/2,1860);
 }
 $('storyBtn').onclick=async()=>{$('storyNote').textContent='';await drawStory();$('story').showModal()};

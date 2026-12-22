@@ -1182,3 +1182,5 @@ dialog .primary.ghost{padding:0 calc(var(--bh)*.98) 0 calc(var(--bh)*.34)!import
 #present .close+div{padding-top:54px!important}
 /* два автора: кружки рядом, чуть ближе друг к другу */
 #present .by .ava+.ava{margin-left:-6px}
+/* окно сторис на телефоне: заголовок ниже крестика, не под ним */
+@media(max-aspect-ratio:11/10){#story h2{margin-top:44px!important}}
