@@ -669,7 +669,7 @@ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(treeURL)
    for(const {el} of panels)el.classList.add('on');
    for(const {el} of panels){
     el.inert=false;delete el.dataset.stop;
-    for(const prop of ['--pin','--caption','--defocus','opacity','visibility','--z','--names','--zz','--copy'])el.style.removeProperty(prop);
+    for(const prop of ['--pin','--caption','--defocus','--dim','transform','opacity','visibility','--z','--names','--zz','--copy'])el.style.removeProperty(prop);
    }
    drawSoon();return;
   }
@@ -695,20 +695,23 @@ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(treeURL)
    const enter=i?seg(y,start-span,start):1;
    const exit=i<panels.length-1?seg(y,end,end+span):0;
    const visible=enter>0&&exit<1;
-   const caption=sine(seg(enter,.5,1))*(1-sine(seg(exit,0,.5)));
+   const caption=sine(seg(enter,.3,.85))*(1-sine(seg(exit,.55,1)));
    if(el===journey){roomCaption=caption;roomMix=1-sine(exit)}
    if(caption>.4)el.classList.add('on');else if(!visible)el.classList.remove('on');
    const inactive=!visible||caption<.01;
    if(el.inert!==inactive)el.inert=inactive;
    if(!visible&&el.style.visibility==='hidden')continue;
    el.style.visibility=visible?'visible':'hidden';
-   el.style.opacity=visible?String(sine(enter)):'0';
+   el.style.opacity=visible?'1':'0';
+   // экран не проявляется из прозрачности: новый выезжает снизу вместе со скроллом, прежний слегка уходит вверх и темнеет
+   el.style.transform=!visible?'':enter<1?'translate3d(0,'+((1-sine(enter))*100).toFixed(2)+'%,0)':exit>0?'translate3d(0,'+(-18*sine(exit)).toFixed(2)+'%,0)':'';
+   el.style.setProperty('--dim',exit>0?(.6*sine(exit)).toFixed(3):'0');
    if(!visible)continue;
    el.style.setProperty('--pin',-clamp(y-start,0,extra)+'px');
    el.style.setProperty('--sp',clamp((y-start)/Math.max(1,end-start)).toFixed(4));
    if(el.id==='welcome'){const mob=mobOn();const z=zoom?seg(clamp((y-start-extra)/zoom),mob?.2:.45,1):1;if(mob){const pic=el.querySelector('.cast picture');if(pic){const y0=pic.offsetTop,B=y0+pic.offsetHeight,k=clamp((B-30)/Math.max(1,B-y0),1,2)-1;el.style.setProperty('--zs',k.toFixed(4))}}el.style.setProperty('--z',z.toFixed(4));el.style.setProperty('--names',mob?'1':sine(seg(z,.02,.32)).toFixed(3));{const u=seg(z,0,.96);el.style.setProperty('--zz',(u*u*u*(u*(6*u-15)+10)).toFixed(4))};el.style.setProperty('--copy',(1-sine(seg(z,0,.35))).toFixed(3))}
    el.style.setProperty('--caption',caption);
-   el.style.setProperty('--defocus',exit?'blur('+(2.5*sine(exit))+'px)':'none');
+   el.style.setProperty('--defocus','none');
   }
   sceneTick();
  }
