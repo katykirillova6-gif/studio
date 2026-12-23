@@ -1198,3 +1198,7 @@ dialog{overflow-x:hidden!important}
 /* мобильная версия: кнопка «Загадать желание» чуть ниже плашки */
 @media(max-aspect-ratio:11/10){#note .stationery{margin-bottom:.8svh!important}}
 @media(max-aspect-ratio:11/10) and (max-height:760px){#note .stationery{margin-bottom:-3.4svh!important}}
+
+/* переходы между экранами: наезд вместо наложения из прозрачности */
+main.film>:is(#journey,.sc){backface-visibility:hidden}
+main.film>:is(#journey,.sc)::after{content:"";position:absolute;inset:0;z-index:60;pointer-events:none;background:#0b0206;opacity:var(--dim,0)}
