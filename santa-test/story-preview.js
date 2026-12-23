@@ -298,6 +298,7 @@ function rustle(kind){try{
 /* открытие конверта: конверт выезжает в центр, клапан открывается, открытка выезжает */
 async function openGift(slot){
  if(working)return;
+ if(game.current&&game.current.slot===slot){$('feedback').textContent='';renderGift();return}
  working=true;$('feedback').textContent='';sync();
  const btn=$('letters').children[slot],e=ENV[slot],th=$('theater'),pick=$('letters');
  const reqP=request('open',{slot});reqP.catch(()=>{});
