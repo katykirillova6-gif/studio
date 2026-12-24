@@ -1,4 +1,4 @@
-const CFG={bot:'snegurochki_elka_bot',api:/(^|\.)esagensy\.ru$/.test(location.hostname)?'https://tainy-santa-bot-ekaterina318.waw0.amvera.tech':'',wishUrl:/(^|\.)esagensy\.ru$/.test(location.hostname)?'https://script.google.com/macros/s/AKfycbx650JWyJpNUMzK7ZXY6Z1_sEaQoo8CXkeEVGVgXl3MBfrfnWI9wp_L4tBdkO-w2iJOjA/exec':''};
+const CFG={bot:'snegurochki_elka_bot',api:/(^|\.)esagensy\.ru$/.test(location.hostname)?'https://tainy-santa-bot-ekaterina318.waw0.amvera.dev':'',wishUrl:/(^|\.)esagensy\.ru$/.test(location.hostname)?'https://script.google.com/macros/s/AKfycbx650JWyJpNUMzK7ZXY6Z1_sEaQoo8CXkeEVGVgXl3MBfrfnWI9wp_L4tBdkO-w2iJOjA/exec':''};
 const GIFTS=[
  {id:1,title:'Персональный видеоразбор сайта',desc:'Посмотрю на твой сайт глазами потенциального клиента. Покажу, что может мешать посетителям оставлять заявки, и запишу видео с конкретными рекомендациями по улучшению дизайна, структуры и текстов.',price:['5 000 ₽','0 ₽']},
  {id:2,title:'Скидка 10% на разработку сайта',desc:'Если ты давно планируешь создать новый сайт или обновить существующий, дарю тебе скидку 10% на разработку лендинга или многостраничного сайта под ключ.'},
