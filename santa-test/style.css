@@ -1202,3 +1202,8 @@ dialog{overflow-x:hidden!important}
 /* переходы между экранами: наезд вместо наложения из прозрачности */
 main.film>:is(#journey,.sc){backface-visibility:hidden}
 main.film>:is(#journey,.sc)::after{content:"";position:absolute;inset:0;z-index:60;pointer-events:none;background:#0b0206;opacity:var(--dim,0)}
+/* iPhone: страница не должна расширяться и ужиматься из-за выступающих элементов */
+html{overflow-x:clip;max-width:100%}
+body{max-width:100%;overflow-x:clip}
+main.film{grid-template:100% / minmax(0,1fr);width:100%;max-width:100%;overflow-x:clip}
+main.film>:is(#journey,.sc){min-width:0;max-width:100%}
