@@ -1207,3 +1207,5 @@ html{overflow-x:clip;max-width:100%}
 body{max-width:100%;overflow-x:clip}
 main.film{grid-template:100% / minmax(0,1fr);width:100%;max-width:100%;overflow-x:clip}
 main.film>:is(#journey,.sc){min-width:0;max-width:100%}
+/* подсказка «Нажми на имя» не наезжает на плашки имён, когда фото приближается */
+.film .welcome .cast>.hint{opacity:calc(var(--caption,1)*max(0,1 - var(--zz,0)*5))}
