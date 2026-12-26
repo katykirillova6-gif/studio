@@ -257,6 +257,7 @@ const AVA={'Дарья Шугай':'daria','Мари Краснова':'mari','�
 const AVA2={'Ольга и Анна':['olga','anna']};
 const byLine=name=>`<p class="by">${AVA2[name]?AVA2[name].map(k=>'<img class="ava" src="img/av-'+k+'.webp" alt="" width="56" height="56">').join(''):AVA[name]?'<img class="ava" src="img/av-'+AVA[name]+'.webp" alt="" width="56" height="56">':''}<span>${name}</span></p>`;
 const predFor=t=>{let h=0;for(const ch of String(t.id||t.slot))h=(h*31+ch.charCodeAt(0))>>>0;return PRED[h%PRED.length]};
+const LIMITED=new Set([1,3,4,5,6,7,10,11,12,17]);
 function renderGift(){
  const t=game.current;if(!t){$('present').close();return}
  const g=GIFTS[t.gift-1],draw=!!g.pool,done=t.status!=='open';
@@ -271,6 +272,7 @@ function renderGift(){
  ${g.link?'<p class="glink"><a href="'+g.link.href+'" target="_blank" rel="noopener noreferrer">'+g.link.text+'</a></p>':''}
  ${done?'<p><b>Подарок получен</b></p>':''}
  ${byLine(author)}
+ ${!done&&LIMITED.has(t.gift)?'<p class="hold">Количество этих подарков ограничено. Мы придерживаем его за тобой двое суток. Если за это время ты его не заберёшь, этот подарок может получить другая участница.</p>':''}
  <div class="actions"><a class="primary" href="${link}" target="_blank" rel="noopener noreferrer">${action}</a>
  ${done?'':'<button class="primary ghost" id="pass">Порадовать близкого</button>'}</div>
  ${CFG.api?'':'<small class="demo">Предпросмотр оформления: в рабочей версии кнопки ведут в Telegram-бот.</small>'}`);

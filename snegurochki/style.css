@@ -1210,3 +1210,4 @@ main.film>:is(#journey,.sc){min-width:0;max-width:100%}
 /* подсказка «Нажми на имя» не наезжает на плашки имён, когда фото приближается */
 .film .welcome .cast>.hint{opacity:calc(var(--caption,1)*max(0,1 - var(--zz,0)*5))}
 @media(max-width:820px){#note #private{justify-self:center!important;margin-inline:auto!important;text-align:center!important;width:100%;max-width:min(26em,100%)!important}}
+#present p.hold{font-size:.78rem!important;line-height:1.4!important;opacity:.78;font-style:italic;margin:.9em 0 .2em}
