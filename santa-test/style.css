@@ -1211,3 +1211,9 @@ main.film>:is(#journey,.sc){min-width:0;max-width:100%}
 .film .welcome .cast>.hint{opacity:calc(var(--caption,1)*max(0,1 - var(--zz,0)*5))}
 @media(max-width:820px){#note #private{justify-self:center!important;margin-inline:auto!important;text-align:center!important;width:100%;max-width:min(26em,100%)!important}}
 #present p.hold{font-size:.78rem!important;line-height:1.4!important;opacity:.78;font-style:italic;margin:.9em 0 .2em}
+#cookieBar{position:fixed;z-index:60;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin-inline:auto;display:flex;align-items:center;gap:14px;padding:10px 14px;border:1px solid #f8d08c80;background:#1c0309ec;color:#fff0d9;font:400 .78rem/1.35 "Manrope","Segoe UI",Arial,sans-serif;backdrop-filter:blur(8px)}
+#cookieBar p{margin:0;flex:1}
+#cookieBar button{font:inherit;cursor:pointer;color:#ffdf9a}
+#cookieBar .lnk{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px}
+#cookieBar .ok{flex:none;background:none;border:1px solid #f8d08cb3;padding:7px 14px;min-height:36px}
+@media(min-width:821px){#cookieBar{left:24px;right:auto;bottom:24px;margin:0}}
