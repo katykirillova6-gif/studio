@@ -175,6 +175,6 @@ const DOCS={
 };
 (function(){try{if(localStorage.getItem('cookieOk'))return}catch{}
  const b=document.createElement('div');b.id='cookieBar';b.setAttribute('role','region');b.setAttribute('aria-label','Cookie');
- b.innerHTML='<p>Сайт использует cookie, чтобы запоминать твои конверты и считать посещения. <button type="button" class="lnk" data-doc="policy">Подробнее</button></p><button type="button" class="ok">Понятно</button>';
+ b.innerHTML='<p>Мы используем файлы cookie, чтобы сайт работал лучше. Продолжая им пользоваться, вы соглашаетесь с этим. <button type="button" class="lnk" data-doc="policy">Подробнее</button></p><button type="button" class="ok">Принять</button>';
  b.querySelector('.ok').onclick=()=>{try{localStorage.setItem('cookieOk','1')}catch{}b.remove()};
  const add=()=>document.body.appendChild(b);document.body?add():document.addEventListener('DOMContentLoaded',add)})();
