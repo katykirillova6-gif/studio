@@ -182,7 +182,7 @@ const giftLink=transfer=>treeURL+'#gift='+transfer;
 const errors={active:'Сначала передари свой текущий подарок, затем снова открой ссылку.',own:'Это твоя ссылка. Поделись ей с другом.',taken:'Этот подарок уже приняли.',invalidLink:'Ссылка на подарок недействительна.',used:'Этот конверт уже открывали.',claimed:'Ты уже забрала свой подарок.',empty:'Подарки для тебя закончились.',rate:'Слишком много запросов. Подожди минуту.'};
 async function request(action,extra={}){
  const body=JSON.stringify({owner,action,...extra});
- const response=CFG.api?await fetch(CFG.api+'/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(12000)}):await previewRequest('/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(12000)});
+ const response=CFG.api?await (async()=>{const order=[CFG.api,...API_ALT.filter(x=>x!==CFG.api)];let last;for(const base of order){try{const r=await fetch(base+'/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(7000)});CFG.api=base;return r}catch(e){last=e}}throw last})():await previewRequest('/api/gifts',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(12000)});
  const result=await response.json();
  if(!response.ok)throw new Error(errors[result.error]||'Попробуй ещё раз.');
  return result;
