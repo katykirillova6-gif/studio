@@ -272,7 +272,7 @@ function renderGift(){
  ${g.link?'<p class="glink"><a href="'+g.link.href+'" target="_blank" rel="noopener noreferrer">'+g.link.text+'</a></p>':''}
  ${done?'<p><b>Подарок получен</b></p>':''}
  ${byLine(author)}
- ${!done&&LIMITED.has(t.gift)?'<p class="hold">Количество этих подарков ограничено. Мы придерживаем его за тобой двое суток. Если за это время ты его не заберёшь, этот подарок может получить другая участница.</p>':''}
+ ${!done&&LIMITED.has(t.gift)?'<p class="hold">Количество этих подарков ограничено. Мы придерживаем его за тобой один час. Если за это время ты его не заберёшь, этот подарок может получить другая участница.</p>':''}
  <div class="actions"><a class="primary" href="${link}" target="_blank" rel="noopener noreferrer">${action}</a>
  ${done?'':'<button class="primary ghost" id="pass">Порадовать близкого</button>'}</div>
  ${CFG.api?'':'<small class="demo">Предпросмотр оформления: в рабочей версии кнопки ведут в Telegram-бот.</small>'}`);
